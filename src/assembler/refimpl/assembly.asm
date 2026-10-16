@@ -1,4 +1,4 @@
--- GPEG compiler, release 0.6.7
+-- GPEG compiler, release 0.6.8
 
   call TOP
   end 0
