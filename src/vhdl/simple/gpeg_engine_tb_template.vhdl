@@ -32,7 +32,7 @@ architecture sim of gpeg_engine_tb is
 
   signal bcode_addr    : std_logic_vector(19 downto 0);
   signal bcode_rd      : std_logic;
-  signal bcode_rdata   : std_logic_vector(31 downto 0) := (others => '0');
+  signal bcode_rdata   : std_logic_vector(31 downto 0) := (others => '0'); -- CHANGE: 127 downto 0
 
   signal inp_addr      : std_logic_vector(19 downto 0);
   signal inp_rd        : std_logic;
@@ -77,6 +77,7 @@ begin
   begin
     if rising_edge(clk) then
       if bcode_rd = '1' then
+        -- CHANGE: Add all the switches like below with input.
         bcode_rdata <= bcode_mem(
           to_integer(unsigned(bcode_addr(19 downto 2)))
         );

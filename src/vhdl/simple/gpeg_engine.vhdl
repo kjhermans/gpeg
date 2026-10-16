@@ -23,6 +23,8 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
+-- CHANGE Proposal: make the bytecode be cached, by the four.
+
 entity gpeg_engine is
   generic (
     STACK_DEPTH        : natural := 256;
@@ -49,7 +51,7 @@ entity gpeg_engine is
     -- Bytecode memory (32‑bit, byte‑addressed) --------------------------------
     bcode_addr         : out std_logic_vector(BYTECODE_ADDR_W-1 downto 0);
     bcode_rd           : out std_logic;
-    bcode_rdata        : in  std_logic_vector(31 downto 0);
+    bcode_rdata        : in  std_logic_vector(31 downto 0); -- CHANGE 127 downto 0);
 
     -- Input memory (8‑bit, byte‑addressed) ------------------------------------
     input_addr         : out std_logic_vector(INPUT_ADDR_W-1 downto 0);
@@ -135,14 +137,14 @@ architecture rtl of gpeg_engine is
   signal state : state_t := S_IDLE;
 
   -- Execution context
-  signal bc_offset      : unsigned(19 downto 0) := (others => '0');
-  signal inp_offset     : unsigned(19 downto 0) := (others => '0');
-  signal inp_offset_max : unsigned(19 downto 0) := (others => '0');
-  signal failed         : std_logic             := '0';
-  signal n_instr        : unsigned(31 downto 0) := (others => '0');
-  signal call_counter   : unsigned(15 downto 0) := (others => '0');
-  signal current_call   : unsigned(15 downto 0) := (others => '0');
-  signal register_count : unsigned(15 downto 0) := (others => '0');
+  signal bc_offset       : unsigned(19 downto 0) := (others => '0');
+  signal inp_offset      : unsigned(19 downto 0) := (others => '0');
+  signal inp_offset_max  : unsigned(19 downto 0) := (others => '0');
+  signal failed          : std_logic             := '0';
+  signal n_instr         : unsigned(31 downto 0) := (others => '0');
+  signal call_counter    : unsigned(15 downto 0) := (others => '0');
+  signal current_call    : unsigned(15 downto 0) := (others => '0');
+  signal register_count  : unsigned(15 downto 0) := (others => '0');
 
   -- Instruction registers
   signal inp_cache      : unsigned(31 downto 0)  := (others => '0');
@@ -181,6 +183,7 @@ begin
   process(clk)
     variable v_redirected   : boolean;
     variable v_failed       : boolean;
+    -- CHANGE: variable v_instr unsigned(31 downto 0);
     variable v_opcode       : unsigned(3 downto 0);
     variable v_instr_reg    : unsigned(7 downto 0);
     variable v_instr_offset : unsigned(19 downto 0);
@@ -192,7 +195,8 @@ begin
     if rising_edge(clk) then
       bcode_rd <= '0';
       input_rd <= '0';
-      v_opcode := unsigned(bcode_rdata(31 downto 28));
+      -- CHANGE: case bc_offset(3 downto 2) is when b"00" => v_instr := unsigned(bcode_rdata(31 downto 0); etc.
+      v_opcode := unsigned(bcode_rdata(31 downto 28)); -- CHANGE: replace bcode_rdata w/ v_instr in all instances
       v_instr_reg := unsigned(bcode_rdata(27 downto 20));
       v_instr_offset := unsigned(bcode_rdata(19 downto 0));
       v_instr_from := unsigned(bcode_rdata(15 downto 8));
@@ -246,7 +250,8 @@ begin
             err_code <= ERR_OVERFLOW;
             state <= S_ERROR;
           else
-            bcode_addr <= std_logic_vector(resize(bc_offset, BYTECODE_ADDR_W));
+            bcode_addr <= std_logic_vector(resize(bc_offset, BYTECODE_ADDR_W)); -- CHANGE bcode_addr(19 downto 4) <= bc_offset(19 downto 4)
+            -- CHANGE add bcode_addr(3 downto 0) <= b"0000";
             bcode_rd <= '1';
             state <= S_WAIT_OP;
           end if;
@@ -281,6 +286,7 @@ begin
               bc_offset <= bc_offset + 4;
               n_instr <= n_instr + 1;
               state <= S_FETCH_OP;
+            -- CHANGE TO if unsigned(bc_offset(19 downto 4)) /= unsigned(bcode_addr(19 downto 4)) then state <= S_FETCH_OP; end if;
             elsif unsigned(input_addr(19 downto 2)) = v_input_cache_offset
             then
               -- input is already in cache
@@ -355,6 +361,7 @@ begin
               bc_offset <= v_instr_offset;
             end if;
             state <= S_FETCH_OP;
+            -- CHANGE TO if unsigned(bc_offset(19 downto 4)) /= unsigned(bcode_addr(19 downto 4)) then state <= S_FETCH_OP; else state => S_LOAD_OP; end if;
             n_instr <= n_instr + 1;
             print_status(v_opcode, v_failed);
           end if;
@@ -469,11 +476,13 @@ begin
           then
             bc_offset <= bc_offset + 4;
             state <= S_FETCH_OP;
+            -- CHANGE TO if unsigned(bc_offset(19 downto 4)) /= unsigned(bcode_addr(19 downto 4)) then state <= S_FETCH_OP; else state => S_LOAD_OP; end if;
 
           elsif v_opcode = OP_CLOSECAPTURE
           then
             bc_offset <= bc_offset + 4;
             state <= S_FETCH_OP;
+            -- CHANGE TO if unsigned(bc_offset(19 downto 4)) /= unsigned(bcode_addr(19 downto 4)) then state <= S_FETCH_OP; else state => S_LOAD_OP; end if;
 
           elsif v_opcode = OP_COUNTER
           then
@@ -529,6 +538,7 @@ begin
               state <= S_FAIL_UNWIND;
             else
               state <= S_FETCH_OP;
+            -- CHANGE TO if unsigned(bc_offset(19 downto 4)) /= unsigned(bcode_addr(19 downto 4)) then state <= S_FETCH_OP; else state => S_LOAD_OP; end if;
             end if;
           end if;
 
@@ -548,6 +558,7 @@ begin
             bc_offset <= bc_offset + 4;
             n_instr <= n_instr + 1;
             state <= S_FETCH_OP;
+            -- CHANGE TO if unsigned(bc_offset(19 downto 4)) /= unsigned(bcode_addr(19 downto 4)) then state <= S_FETCH_OP; else state => S_LOAD_OP; end if;
           end if;
 
         -- === CONDJUMP register search (scan backwards) ===
@@ -580,6 +591,7 @@ begin
             bc_offset <= v_instr_offset;
             n_instr <= n_instr + 1;
             state <= S_FETCH_OP;
+            -- CHANGE TO if unsigned(bc_offset(19 downto 4)) /= unsigned(bcode_addr(19 downto 4)) then state <= S_FETCH_OP; else state => S_LOAD_OP; end if;
           end if;
 
         -- === Register removal (shift elements down) ===
@@ -590,6 +602,7 @@ begin
             reg_sp <= reg_sp - 1;
             n_instr <= n_instr + 1;
             state <= S_FETCH_OP;
+            -- CHANGE TO if unsigned(bc_offset(19 downto 4)) /= unsigned(bcode_addr(19 downto 4)) then state <= S_FETCH_OP; else state => S_LOAD_OP; end if;
           else
             -- Shift next element down
             reg_mem(to_integer(reg_scan_idx)) <=
@@ -618,6 +631,7 @@ begin
             register_count <= popped.register_count;
             reg_sp <= resize(popped.register_count, reg_sp'length);
             state <= S_FETCH_OP;
+            -- CHANGE TO if unsigned(bc_offset(19 downto 4)) /= unsigned(bcode_addr(19 downto 4)) then state <= S_FETCH_OP; else state => S_LOAD_OP; end if;
           elsif popped.stype = STYPE_CALL
           then
             current_call <= popped.call_context;
