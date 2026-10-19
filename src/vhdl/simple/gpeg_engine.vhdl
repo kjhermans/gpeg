@@ -286,6 +286,9 @@ begin
             state <= S_EXECUTE;
           elsif v_opcode = OP_RANGE
           then
+            if inp_offset > inp_offset_max then
+              inp_offset_max <= inp_offset;
+            end if;
             if inp_offset < input_size
                  and v_instr_from = 0
                  and v_instr_until = x"ff" -- 'any' - no need to fetch input char
