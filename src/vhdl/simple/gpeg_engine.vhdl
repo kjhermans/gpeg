@@ -274,16 +274,6 @@ begin
           state <= S_LOAD_OP;  -- one dead cycle for BRAM latency
 
         when S_LOAD_OP =>
-          if inp_offset > inp_offset_max then
-            inp_offset_max <= inp_offset;
-          end if;
-
--- report "FETCHED: "
--- & to_hstring(signed(unsigned(bcode_rdata(31 downto 0)))) & " "
--- & to_hstring(signed(unsigned(bcode_rdata(63 downto 32)))) & " "
--- & to_hstring(signed(unsigned(bcode_rdata(95 downto 64)))) & " "
--- & to_hstring(signed(unsigned(bcode_rdata(127 downto 96))));
-
           if    v_opcode = OP_FAIL
              or v_opcode = OP_END
              or v_opcode = OP_CALL
