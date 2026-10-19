@@ -289,16 +289,6 @@ begin
             if inp_offset > inp_offset_max then
               inp_offset_max <= inp_offset;
             end if;
---            if inp_offset < input_size
---                 and v_instr_from = 0
---                 and v_instr_until = x"ff" -- 'any' - no need to fetch input char
---            then
---              report "ANY";
---              inp_offset <= inp_offset + 1;
---              v_bc_offset_new := bc_offset + 4;
---              v_bc_offset_set := true;
---              n_instr <= n_instr + 1;
---            else
             if inp_offset >= input_size
             then
               failed <= '1';
