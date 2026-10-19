@@ -306,7 +306,6 @@ begin
             elsif unsigned(input_addr(19 downto 2)) = v_input_cache_offset
             then
               -- input is already in cache
-              state <= S_EXECUTE;
               -- execute the char instruction
               if inp_offset < input_size and
                 v_input >= v_instr_from and
