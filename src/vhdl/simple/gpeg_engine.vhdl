@@ -306,25 +306,23 @@ begin
             then
               -- input is already in cache
               state <= S_EXECUTE;
-
-  if inp_offset < input_size and
-    v_input >= v_instr_from and
-    v_input <= v_instr_until
-  then
-    inp_offset <= inp_offset + 1;
-    v_bc_offset_new := bc_offset + 4;
-    v_bc_offset_set := true;
-  else
-    v_failed := true;
-  end if;
-
-  n_instr <= n_instr + 1;
-  print_status(v_opcode, v_failed);
-  if v_failed
-  then
-    state <= S_FAIL_UNWIND;
-  end if;
-
+              -- execute the char instruction
+              if inp_offset < input_size and
+                v_input >= v_instr_from and
+                v_input <= v_instr_until
+              then
+                inp_offset <= inp_offset + 1;
+                v_bc_offset_new := bc_offset + 4;
+                v_bc_offset_set := true;
+              else
+                v_failed := true;
+              end if;
+              n_instr <= n_instr + 1;
+              print_status(v_opcode, v_failed);
+              if v_failed
+              then
+                state <= S_FAIL_UNWIND;
+              end if;
             else
               input_addr <= std_logic_vector(resize(v_input_cache_offset * 4, INPUT_ADDR_W));
               input_rd <= '1';
