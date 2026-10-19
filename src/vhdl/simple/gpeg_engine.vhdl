@@ -402,25 +402,15 @@ begin
 
           elsif v_opcode = OP_RANGE
           then
--- report "RANGE";
             if not v_failed then
--- report "RANGE compare "
--- & integer'image(to_integer(inp_offset)) & " < "
--- & integer'image(to_integer(input_size)) & " && "
--- & integer'image(to_integer(v_instr_from)) & " <= "
--- & integer'image(to_integer(v_input)) & " <= "
--- & integer'image(to_integer(v_instr_until))
--- ;
               if inp_offset < input_size and
                  v_input >= v_instr_from and
                  v_input <= v_instr_until
               then
--- report "RANGE 2";
                 inp_offset <= inp_offset + 1;
                 v_bc_offset_new := bc_offset + 4;
                 v_bc_offset_set := true;
               else
--- report "RANGE 3";
                 v_failed := true;
               end if;
             end if;
