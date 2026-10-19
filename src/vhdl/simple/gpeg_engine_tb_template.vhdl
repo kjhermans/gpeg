@@ -32,7 +32,7 @@ architecture sim of gpeg_engine_tb is
 
   signal bcode_addr    : std_logic_vector(19 downto 0);
   signal bcode_rd      : std_logic;
-  signal bcode_rdata   : std_logic_vector(31 downto 0) := (others => '0'); -- CHANGE: 127 downto 0
+  signal bcode_rdata   : std_logic_vector(127 downto 0) := (others => '0');
 
   signal inp_addr      : std_logic_vector(19 downto 0);
   signal inp_rd        : std_logic;
@@ -51,8 +51,6 @@ architecture sim of gpeg_engine_tb is
 
   type inp_mem_t is array (0 to 4095) of std_logic_vector(7 downto 0);
   signal inp_mem : inp_mem_t := (others => (others => '0'));
-
-  signal test_num : integer := 0;
 
 begin
 
@@ -74,13 +72,33 @@ begin
 
   -- Bytecode BRAM model (registered output, 1‑cycle latency)
   process(clk)
+    variable v_bcode_index : unsigned(17 downto 0);
   begin
     if rising_edge(clk) then
       if bcode_rd = '1' then
-        -- CHANGE: Add all the switches like below with input.
-        bcode_rdata <= bcode_mem(
-          to_integer(unsigned(bcode_addr(19 downto 2)))
-        );
+        -- report "FETCHING bcode_addr=" & integer'image(to_integer(unsigned(bcode_addr(19 downto 0))));
+        v_bcode_index(17 downto 2) := unsigned(bcode_addr(19 downto 4));
+        v_bcode_index(1 downto 0) := b"00";
+        if v_bcode_index < bytecode_size then
+          bcode_rdata(31 downto 0) <= bcode_mem(to_integer(v_bcode_index));
+        else
+          bcode_rdata(31 downto 0) <= x"00000000";
+        end if;
+        if v_bcode_index + 1 < bytecode_size then
+          bcode_rdata(63 downto 32) <= bcode_mem(to_integer(v_bcode_index) + 1);
+        else
+          bcode_rdata(63 downto 32) <= x"00000000";
+        end if;
+        if v_bcode_index + 2 < bytecode_size then
+          bcode_rdata(95 downto 64) <= bcode_mem(to_integer(v_bcode_index) + 2);
+        else
+          bcode_rdata(95 downto 64) <= x"00000000";
+        end if;
+        if v_bcode_index + 3 < bytecode_size then
+          bcode_rdata(127 downto 96) <= bcode_mem(to_integer(v_bcode_index) + 3);
+        else
+          bcode_rdata(127 downto 96) <= x"00000000";
+        end if;
       end if;
     end if;
   end process;
@@ -127,16 +145,16 @@ begin
       wait until tb_done = '1' or tb_err = '1'; -- for 5 us;
     end procedure;
   begin
-    rst <= '1';
-    wait for CLK_PERIOD * 3;
-    rst <= '0';
-    wait for CLK_PERIOD;
-
-    test_num <= 1;
 
     --BYTECODE--
 
     --INPUT--
+
+    rst <= '1';
+    wait for CLK_PERIOD * 3;
+
+    rst <= '0';
+    wait for CLK_PERIOD;
 
     run_engine;
 
