@@ -274,7 +274,6 @@ begin
           state <= S_LOAD_OP;  -- one dead cycle for BRAM latency
 
         when S_LOAD_OP =>
-          end_code <= std_logic_vector(v_instr_endcode);
           if inp_offset > inp_offset_max then
             inp_offset_max <= inp_offset;
           end if;
@@ -395,10 +394,10 @@ begin
 
           if v_opcode = OP_END
           then
--- report "END!\n";
             busy <= '0';
             done <= '1';
             state <= S_DONE;
+            end_code <= std_logic_vector(v_instr_endcode);
             v_redirected := true;
 
           elsif v_opcode = OP_RANGE
