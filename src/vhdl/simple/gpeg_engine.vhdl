@@ -571,8 +571,6 @@ begin
             if v_failed
             then
               state <= S_FAIL_UNWIND;
-            else
-              if unsigned(bc_offset(19 downto 4)) /= unsigned(bcode_addr(19 downto 4)) then state <= S_FETCH_OP; else state <= S_LOAD_OP; end if;
             end if;
           end if;
 
