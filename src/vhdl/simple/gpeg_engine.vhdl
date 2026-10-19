@@ -298,20 +298,18 @@ begin
               v_bc_offset_new := bc_offset + 4;
               v_bc_offset_set := true;
               n_instr <= n_instr + 1;
+            elsif inp_offset >= input_size
+            then
+              failed <= '1';
+              state <= S_EXECUTE;
             elsif unsigned(input_addr(19 downto 2)) = v_input_cache_offset
             then
               -- input is already in cache
               state <= S_EXECUTE;
             else
-              if inp_offset >= input_size
-              then
-                failed <= '1';
-                state <= S_EXECUTE;
-              else
-                input_addr <= std_logic_vector(resize(v_input_cache_offset * 4, INPUT_ADDR_W));
-                input_rd <= '1';
-                state <= S_WAIT_INP;
-              end if;
+              input_addr <= std_logic_vector(resize(v_input_cache_offset * 4, INPUT_ADDR_W));
+              input_rd <= '1';
+              state <= S_WAIT_INP;
             end if;
           elsif v_opcode = OP_RET
              or v_opcode = OP_COMMIT
