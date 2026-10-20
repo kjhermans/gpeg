@@ -276,7 +276,6 @@ begin
         when S_LOAD_OP =>
           if    v_opcode = OP_FAIL
              or v_opcode = OP_END
-             or v_opcode = OP_CALL
              or v_opcode = OP_CATCH
              or v_opcode = OP_OPENCAPTURE
              or v_opcode = OP_CLOSECAPTURE
@@ -284,6 +283,21 @@ begin
              or v_opcode = OP_CONDJUMP
           then
             state <= S_EXECUTE;
+          elsif v_opcode = OP_CALL
+          then
+
+            --new
+            call_counter <= call_counter + 1;
+            push_elt <= (
+              STYPE_CALL,
+              v_bc_offset_new + 4, --bc_offset + 4,
+              inp_offset,
+              resize(reg_sp, 16),
+              current_call
+            );
+            state <= S_PUSH;
+            --/new
+
           elsif v_opcode = OP_RANGE
           then
             if inp_offset > inp_offset_max then
