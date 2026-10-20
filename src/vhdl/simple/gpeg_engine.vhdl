@@ -296,7 +296,7 @@ begin
             state <= S_PUSH;
           elsif v_opcode = OP_CATCH
           then
-
+            -- execute the catch instruction
             push_elt <= (
               STYPE_CATCH,
               v_instr_offset,
@@ -305,7 +305,6 @@ begin
               x"0000"
             );
             state <= S_PUSH;
-
           elsif v_opcode = OP_RANGE
           then
             if inp_offset > inp_offset_max then
