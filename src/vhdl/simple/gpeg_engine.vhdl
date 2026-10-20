@@ -416,7 +416,6 @@ begin
           elsif v_opcode = OP_CALL
           then
             call_counter <= call_counter + 1;
--- report "CALL: Pushed address is " & integer'image(to_integer(v_bc_offset_new + 4));
             push_elt <= (
               STYPE_CALL,
               v_bc_offset_new + 4, --bc_offset + 4,
@@ -432,7 +431,6 @@ begin
             if popped.stype = STYPE_CALL
             then
               v_bc_offset_new := popped.address;
--- report "RETURN: Popped address is " & integer'image(to_integer(popped.address));
               v_bc_offset_set := true;
               current_call <= popped.call_context;
             else
