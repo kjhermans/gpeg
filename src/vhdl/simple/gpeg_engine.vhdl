@@ -276,7 +276,6 @@ begin
         when S_LOAD_OP =>
           if    v_opcode = OP_FAIL
              or v_opcode = OP_END
-             or v_opcode = OP_CATCH
              or v_opcode = OP_OPENCAPTURE
              or v_opcode = OP_CLOSECAPTURE
              or v_opcode = OP_COUNTER
@@ -293,6 +292,17 @@ begin
               inp_offset,
               resize(reg_sp, 16),
               current_call
+            );
+            state <= S_PUSH;
+          elsif v_opcode = OP_CATCH
+          then
+
+            push_elt <= (
+              STYPE_CATCH,
+              v_instr_offset,
+              inp_offset,
+              resize(reg_sp, 16),
+              x"0000"
             );
             state <= S_PUSH;
 
