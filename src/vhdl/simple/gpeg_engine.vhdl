@@ -285,8 +285,7 @@ begin
             state <= S_EXECUTE;
           elsif v_opcode = OP_CALL
           then
-
-            --new
+            -- execute the call instruction
             call_counter <= call_counter + 1;
             push_elt <= (
               STYPE_CALL,
@@ -296,7 +295,6 @@ begin
               current_call
             );
             state <= S_PUSH;
-            --/new
 
           elsif v_opcode = OP_RANGE
           then
