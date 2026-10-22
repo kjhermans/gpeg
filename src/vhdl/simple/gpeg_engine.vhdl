@@ -345,7 +345,14 @@ begin
              or v_opcode = OP_PARTIALCOMMIT
              or v_opcode = OP_FAILTWICE
           then
-            state <= S_POP;
+            if sp = 0 then
+              err_code <= ERR_BYTECODE;
+              state <= S_ERROR;
+            else
+              popped <= stack_mem(to_integer(sp - 1));
+              sp <= sp - 1;
+              state <= S_EXECUTE;
+            end if;
           else
             err_code <= ERR_BYTECODE;
             state <= S_ERROR;
@@ -368,15 +375,16 @@ begin
           state <= S_EXECUTE;
 
         -- === Stack operations (1 cycle each, internal RAM) ===
+        -- This state is now useless.
         when S_POP =>
-          if sp = 0 then
-            err_code <= ERR_BYTECODE;
-            state <= S_ERROR;
-          else
-            popped <= stack_mem(to_integer(sp - 1));
-            sp <= sp - 1;
-            state <= S_EXECUTE;
-          end if;
+--          if sp = 0 then
+--            err_code <= ERR_BYTECODE;
+--            state <= S_ERROR;
+--          else
+--            popped <= stack_mem(to_integer(sp - 1));
+--            sp <= sp - 1;
+--            state <= S_EXECUTE;
+--          end if;
 
         when S_PUSH =>
           if sp >= STACK_DEPTH then
