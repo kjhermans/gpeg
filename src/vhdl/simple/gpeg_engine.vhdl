@@ -342,7 +342,7 @@ begin
           elsif v_opcode = OP_RET
              or v_opcode = OP_COMMIT
              or v_opcode = OP_BACKCOMMIT
-             or v_opcode = OP_PARTIALCOMMIT
+--             or v_opcode = OP_PARTIALCOMMIT
              or v_opcode = OP_FAILTWICE
           then
             if sp = 0 then
@@ -353,6 +353,15 @@ begin
               sp <= sp - 1;
               state <= S_EXECUTE;
             end if;
+
+          elsif v_opcode = OP_PARTIALCOMMIT
+          then
+            stack_mem(to_integer(sp - 1)).input_offset <= inp_offset;
+            v_bc_offset_new := v_instr_offset;
+            v_bc_offset_set := true;
+            n_instr <= n_instr + 1;
+            print_status(v_opcode, v_failed);
+
           else
             err_code <= ERR_BYTECODE;
             state <= S_ERROR;
