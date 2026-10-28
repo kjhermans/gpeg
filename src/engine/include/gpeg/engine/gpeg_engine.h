@@ -34,6 +34,8 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef _GPEGU_ENGINE_H_
 #define _GPEGU_ENGINE_H_
 
+#include <inttypes.h>
+
 #include <andy/vec_list_t.h>
 
 /**
