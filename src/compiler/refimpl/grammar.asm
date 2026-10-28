@@ -1,4 +1,4 @@
--- GPEG compiler, release 0.6.9
+-- GPEG compiler, release 0.6.10
 
   call GRAMMAR
   end 0
