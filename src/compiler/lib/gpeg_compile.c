@@ -189,12 +189,15 @@ int gpeg_compile_string
   (gpege_node_t* node, unsigned phase, unsigned _i, vec_t* vec, void* arg)
 {
   struct compilestate* state = arg;
-  vec_t* string = &(node->children.list[ 0 ]->children.list[ 0 ]->vec);
   (void)_i;
   (void)vec;
   int nocase = 0;
 
   if (phase == GPEG_FNC_PRENODE) {
+    if (node->children.list[ 0 ]->children.count == 0) {
+      return 0;
+    }
+    vec_t* string = &(node->children.list[ 0 ]->children.list[ 0 ]->vec);
     if (node->vec.data[ node->vec.size-1 ] == 'i') {
       nocase = 1;
     }
