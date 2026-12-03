@@ -25,6 +25,7 @@ my (
   $slotmapfile,
   $slotmaphfile,
   $parsetree,
+  $nocounter,
 );
 
 my %imports;
@@ -60,6 +61,8 @@ while (scalar(@ARGV)) {
     $slotmapfile = shift @ARGV || die "-m; need slotmap.json file";
   } elsif ($arg eq '-M') {
     $slotmaphfile = shift @ARGV || die "-M; need slotmap.h file";
+  } elsif ($arg eq '--opt-noctr') {
+    $nocounter = 1;
   } elsif ($arg eq '-?' || $arg eq '-h') {
     print "Usage: $0 [options]
 Options:
@@ -71,6 +74,8 @@ Options:
 -M <path>    Output slotmap.h file.
 ";
     exit 0;
+  } else {
+    die "Unknown argument '$arg'";
   }
 }
 
@@ -806,12 +811,18 @@ sub compile_quantifier
     return (($refsub eq 'CODE') ? &$subasm(@_) : $subasm);
   }
   if ($quant->[0] > 1) {
-    my $c = $counter++;
-    my $l = ++$labelcount;
-    $asm .= "  counter $c $quant->[0]\n" .
-            "__L$l:\n" .
-            (($refsub eq 'CODE') ? &$subasm(@_) : $subasm) .
-            "  condjump $c __L$l\n";
+    if ($nocounter) {
+      for (my $i=0; $i < $quant->[0]; $i++) {
+        $asm .= (($refsub eq 'CODE') ? &$subasm(@_) : $subasm);
+      }
+    } else {
+      my $c = $counter++;
+      my $l = ++$labelcount;
+      $asm .= "  counter $c $quant->[0]\n" .
+              "__L$l:\n" .
+              (($refsub eq 'CODE') ? &$subasm(@_) : $subasm) .
+              "  condjump $c __L$l\n";
+    }
   } elsif ($quant->[0] == 1) {
     $asm .= (($refsub eq 'CODE') ? &$subasm(@_) : $subasm);
   }
@@ -834,14 +845,24 @@ sub compile_quantifier
               "  commit __L$l1\n" .
               "__L$l1:\n";
     } else {
-      $asm .= "  catch __L$l1\n" .
-              "  counter $c $q\n" .
-              "__L$l2:\n" .
-              (($refsub eq 'CODE') ? &$subasm(@_) : $subasm) .
-              "  partialcommit __NEXT__\n" .
-              "  condjump $c __L$l2\n" .
-              "  commit __L$l1\n" .
-              "__L$l1:\n";
+      if ($nocounter) {
+        for (my $i=0; $i < $q; $i++) {
+          $asm .= "  catch __L$i" . "_$l1\n" .
+                  "__L$i" . "_$l2:\n" .
+                  (($refsub eq 'CODE') ? &$subasm(@_) : $subasm) .
+                  "  partialcommit __L$i" . "_$l2\n" .
+                  "__L$i" . "_$l1:\n";
+        }
+      } else {
+        $asm .= "  catch __L$l1\n" .
+                "  counter $c $q\n" .
+                "__L$l2:\n" .
+                (($refsub eq 'CODE') ? &$subasm(@_) : $subasm) .
+                "  partialcommit __NEXT__\n" .
+                "  condjump $c __L$l2\n" .
+                "  commit __L$l1\n" .
+                "__L$l1:\n";
+      }
     }
   }
   return $asm;
