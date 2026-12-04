@@ -1,4 +1,4 @@
--- GPEG compiler, release 0.6.10
+-- GPEG compiler, release 0.7.1
 
   call TOP
   end 0
@@ -12,18 +12,18 @@ TOP:
 S:
   opencapture 2
   catch MACRO2_1
-  char 20
+  char 0x20
   commit L2
 MACRO2_1:
-  range 07 0d
+  range 0x07 0x0d
 L2:
   catch L1
 LOOP1:
   catch MACRO3_1
-  char 20
+  char 0x20
   commit L3
 MACRO3_1:
-  range 07 0d
+  range 0x07 0x0d
 L3:
   partialcommit LOOP1
 L1:
@@ -32,40 +32,40 @@ L1:
 
 MULTILINECOMMENT:
   opencapture 3
-  char 2d
-  char 2d
-  char 5b
-  char 5b
+  char 0x2d
+  char 0x2d
+  char 0x5b
+  char 0x5b
   catch L4
 LOOP4:
   catch L5
-  char 5d
-  char 5d
+  char 0x5d
+  char 0x5d
   failtwice
 L5:
   any
   partialcommit LOOP4
 L4:
-  char 5d
-  char 5d
+  char 0x5d
+  char 0x5d
   closecapture 3
   ret
 
 COMMENT:
   opencapture 4
-  char 2d
-  char 2d
+  char 0x2d
+  char 0x2d
   catch L6
 LOOP6:
   catch SET7_0
-  range 00 09
+  range 0x00 0x09
   commit L7
 SET7_0:
-  range 0b ff
+  range 0x0b 0xff
 L7:
   partialcommit LOOP6
 L6:
-  char 0a
+  char 0x0a
   closecapture 4
   ret
 
@@ -208,16 +208,16 @@ L38:
 BACKCOMMITINSTR:
   call __prefix
   opencapture 9
-  char 62
-  char 61
-  char 63
-  char 6b
-  char 63
-  char 6f
-  char 6d
-  char 6d
-  char 69
-  char 74
+  char 0x62
+  char 0x61
+  char 0x63
+  char 0x6b
+  char 0x63
+  char 0x6f
+  char 0x6d
+  char 0x6d
+  char 0x69
+  char 0x74
   call S
   call LABEL
   closecapture 9
@@ -226,10 +226,10 @@ BACKCOMMITINSTR:
 CALLINSTR:
   call __prefix
   opencapture 10
-  char 63
-  char 61
-  char 6c
-  char 6c
+  char 0x63
+  char 0x61
+  char 0x6c
+  char 0x6c
   call S
   call LABEL
   closecapture 10
@@ -238,11 +238,11 @@ CALLINSTR:
 CATCHINSTR:
   call __prefix
   opencapture 11
-  char 63
-  char 61
-  char 74
-  char 63
-  char 68
+  char 0x63
+  char 0x61
+  char 0x74
+  char 0x63
+  char 0x68
   call S
   call LABEL
   closecapture 11
@@ -251,18 +251,18 @@ CATCHINSTR:
 CLOSECAPTUREINSTR:
   call __prefix
   opencapture 12
-  char 63
-  char 6c
-  char 6f
-  char 73
-  char 65
-  char 63
-  char 61
-  char 70
-  char 74
-  char 75
-  char 72
-  char 65
+  char 0x63
+  char 0x6c
+  char 0x6f
+  char 0x73
+  char 0x65
+  char 0x63
+  char 0x61
+  char 0x70
+  char 0x74
+  char 0x75
+  char 0x72
+  char 0x65
   call S
   call SLOT
   closecapture 12
@@ -271,12 +271,12 @@ CLOSECAPTUREINSTR:
 COMMITINSTR:
   call __prefix
   opencapture 13
-  char 63
-  char 6f
-  char 6d
-  char 6d
-  char 69
-  char 74
+  char 0x63
+  char 0x6f
+  char 0x6d
+  char 0x6d
+  char 0x69
+  char 0x74
   call S
   call LABEL
   closecapture 13
@@ -285,9 +285,9 @@ COMMITINSTR:
 ENDINSTR:
   call __prefix
   opencapture 14
-  char 65
-  char 6e
-  char 64
+  char 0x65
+  char 0x6e
+  char 0x64
   call S
   call CODE
   closecapture 14
@@ -296,36 +296,36 @@ ENDINSTR:
 FAILINSTR:
   call __prefix
   opencapture 15
-  char 66
-  char 61
-  char 69
-  char 6c
+  char 0x66
+  char 0x61
+  char 0x69
+  char 0x6c
   closecapture 15
   ret
 
 FAILTWICEINSTR:
   call __prefix
   opencapture 16
-  char 66
-  char 61
-  char 69
-  char 6c
-  char 74
-  char 77
-  char 69
-  char 63
-  char 65
+  char 0x66
+  char 0x61
+  char 0x69
+  char 0x6c
+  char 0x74
+  char 0x77
+  char 0x69
+  char 0x63
+  char 0x65
   closecapture 16
   ret
 
 LIMITINSTR:
   call __prefix
   opencapture 17
-  char 6c
-  char 69
-  char 6d
-  char 69
-  char 74
+  char 0x6c
+  char 0x69
+  char 0x6d
+  char 0x69
+  char 0x74
   call S
   call BIT
   call S
@@ -338,17 +338,17 @@ LIMITINSTR:
 OPENCAPTUREINSTR:
   call __prefix
   opencapture 18
-  char 6f
-  char 70
-  char 65
-  char 6e
-  char 63
-  char 61
-  char 70
-  char 74
-  char 75
-  char 72
-  char 65
+  char 0x6f
+  char 0x70
+  char 0x65
+  char 0x6e
+  char 0x63
+  char 0x61
+  char 0x70
+  char 0x74
+  char 0x75
+  char 0x72
+  char 0x65
   call S
   call SLOT
   closecapture 18
@@ -357,19 +357,19 @@ OPENCAPTUREINSTR:
 PARTIALCOMMITINSTR:
   call __prefix
   opencapture 19
-  char 70
-  char 61
-  char 72
-  char 74
-  char 69
-  char 61
-  char 6c
-  char 63
-  char 6f
-  char 6d
-  char 6d
-  char 69
-  char 74
+  char 0x70
+  char 0x61
+  char 0x72
+  char 0x74
+  char 0x69
+  char 0x61
+  char 0x6c
+  char 0x63
+  char 0x6f
+  char 0x6d
+  char 0x6d
+  char 0x69
+  char 0x74
   call S
   call LABEL
   closecapture 19
@@ -378,20 +378,22 @@ PARTIALCOMMITINSTR:
 RETINSTR:
   call __prefix
   opencapture 20
-  char 72
-  char 65
-  char 74
+  char 0x72
+  char 0x65
+  char 0x74
   closecapture 20
   ret
 
 CHARINSTR:
   call __prefix
   opencapture 21
-  char 63
-  char 68
-  char 61
-  char 72
+  char 0x63
+  char 0x68
+  char 0x61
+  char 0x72
   call S
+  char 0x30
+  char 0x78
   call HEXBYTE
   closecapture 21
   ret
@@ -399,14 +401,18 @@ CHARINSTR:
 RANGEINSTR:
   call __prefix
   opencapture 22
-  char 72
-  char 61
-  char 6e
-  char 67
-  char 65
+  char 0x72
+  char 0x61
+  char 0x6e
+  char 0x67
+  char 0x65
   call S
+  char 0x30
+  char 0x78
   call HEXBYTE
   call S
+  char 0x30
+  char 0x78
   call HEXBYTE
   closecapture 22
   ret
@@ -414,13 +420,13 @@ RANGEINSTR:
 BITMASKINSTR:
   call __prefix
   opencapture 23
-  char 62
-  char 69
-  char 74
-  char 6d
-  char 61
-  char 73
-  char 6b
+  char 0x62
+  char 0x69
+  char 0x74
+  char 0x6d
+  char 0x61
+  char 0x73
+  char 0x6b
   call S
   catch L39
   call BOOLEAN
@@ -430,12 +436,11 @@ L39:
   call HEXBYTE
   call S
   catch L40
-  counter 1 2
-CTR1:
   call HEXBYTE
   call S
   partialcommit __NEXT__
-  condjump 1 CTR1
+  call HEXBYTE
+  call S
   commit __NEXT__
 L40:
   closecapture 23
@@ -444,18 +449,18 @@ L40:
 ANYINSTR:
   call __prefix
   opencapture 24
-  char 61
-  char 6e
-  char 79
+  char 0x61
+  char 0x6e
+  char 0x79
   closecapture 24
   ret
 
 VARINSTR:
   call __prefix
   opencapture 25
-  char 76
-  char 61
-  char 72
+  char 0x76
+  char 0x61
+  char 0x72
   call S
   call SLOT
   closecapture 25
@@ -464,13 +469,13 @@ VARINSTR:
 COUNTERINSTR:
   call __prefix
   opencapture 26
-  char 63
-  char 6f
-  char 75
-  char 6e
-  char 74
-  char 65
-  char 72
+  char 0x63
+  char 0x6f
+  char 0x75
+  char 0x6e
+  char 0x74
+  char 0x65
+  char 0x72
   call S
   call REGISTER
   call S
@@ -481,14 +486,14 @@ COUNTERINSTR:
 CONDJUMPINSTR:
   call __prefix
   opencapture 27
-  char 63
-  char 6f
-  char 6e
-  char 64
-  char 6a
-  char 75
-  char 6d
-  char 70
+  char 0x63
+  char 0x6f
+  char 0x6e
+  char 0x64
+  char 0x6a
+  char 0x75
+  char 0x6d
+  char 0x70
   call S
   call REGISTER
   call S
@@ -499,42 +504,42 @@ CONDJUMPINSTR:
 ANNOTATION:
   call __prefix
   opencapture 28
-  char 40
-  char 40
+  char 0x40
+  char 0x40
   catch L42
   call AN_RULE
   commit L41
 L42:
   call AN_BRKP
 L41:
-  char 0a
+  char 0x0a
   closecapture 28
   ret
 
 AN_RULE:
   call __prefix
   opencapture 29
-  char 72
-  char 75
-  char 6c
-  char 65
-  char 3a
-  char 20
-  char 6c
-  char 69
-  char 6e
-  char 65
-  char 6e
-  char 6f
-  char 3d
+  char 0x72
+  char 0x75
+  char 0x6c
+  char 0x65
+  char 0x3a
+  char 0x20
+  char 0x6c
+  char 0x69
+  char 0x6e
+  char 0x65
+  char 0x6e
+  char 0x6f
+  char 0x3d
   call UNSIGNED
-  char 2c
-  char 20
-  char 6e
-  char 61
-  char 6d
-  char 65
-  char 3d
+  char 0x2c
+  char 0x20
+  char 0x6e
+  char 0x61
+  char 0x6d
+  char 0x65
+  char 0x3d
   call IDENT
   closecapture 29
   ret
@@ -542,16 +547,16 @@ AN_RULE:
 AN_BRKP:
   call __prefix
   opencapture 30
-  char 62
-  char 72
-  char 65
-  char 61
-  char 6b
-  char 70
-  char 6f
-  char 69
-  char 6e
-  char 74
+  char 0x62
+  char 0x72
+  char 0x65
+  char 0x61
+  char 0x6b
+  char 0x70
+  char 0x6f
+  char 0x69
+  char 0x6e
+  char 0x74
   closecapture 30
   ret
 
@@ -569,14 +574,14 @@ HEXBYTE:
   counter 2 2
 CTR2:
   catch SET44_0
-  range 30 39
+  range 0x30 0x39
   commit L44
 SET44_0:
   catch SET44_1
-  range 41 46
+  range 0x41 0x46
   commit L44
 SET44_1:
-  range 61 66
+  range 0x61 0x66
 L44:
   condjump 2 CTR2
   closecapture 32
@@ -586,17 +591,17 @@ BOOLEAN:
   call __prefix
   opencapture 33
   catch L46
-  char 74
-  char 72
-  char 75
-  char 65
+  char 0x74
+  char 0x72
+  char 0x75
+  char 0x65
   commit L45
 L46:
-  char 66
-  char 61
-  char 6c
-  char 73
-  char 65
+  char 0x66
+  char 0x61
+  char 0x6c
+  char 0x73
+  char 0x65
 L45:
   closecapture 33
   ret
@@ -605,35 +610,35 @@ LABEL:
   call __prefix
   opencapture 34
   catch SET49_0
-  range 30 39
+  range 0x30 0x39
   commit L49
 SET49_0:
   catch SET49_1
-  range 41 5a
+  range 0x41 0x5a
   commit L49
 SET49_1:
   catch SET49_2
-  range 5f 5f
+  range 0x5f 0x5f
   commit L49
 SET49_2:
-  range 61 7a
+  range 0x61 0x7a
 L49:
   catch L48
   counter 4 63
 CTR4:
   catch SET50_0
-  range 30 39
+  range 0x30 0x39
   commit L50
 SET50_0:
   catch SET50_1
-  range 41 5a
+  range 0x41 0x5a
   commit L50
 SET50_1:
   catch SET50_2
-  range 5f 5f
+  range 0x5f 0x5f
   commit L50
 SET50_2:
-  range 61 7a
+  range 0x61 0x7a
 L50:
   partialcommit __NEXT__
   condjump 4 CTR4
@@ -646,35 +651,35 @@ IDENT:
   call __prefix
   opencapture 35
   catch SET52_0
-  range 30 39
+  range 0x30 0x39
   commit L52
 SET52_0:
   catch SET52_1
-  range 41 5a
+  range 0x41 0x5a
   commit L52
 SET52_1:
   catch SET52_2
-  range 5f 5f
+  range 0x5f 0x5f
   commit L52
 SET52_2:
-  range 61 7a
+  range 0x61 0x7a
 L52:
   catch L51
   counter 6 63
 CTR6:
   catch SET53_0
-  range 30 39
+  range 0x30 0x39
   commit L53
 SET53_0:
   catch SET53_1
-  range 41 5a
+  range 0x41 0x5a
   commit L53
 SET53_1:
   catch SET53_2
-  range 5f 5f
+  range 0x5f 0x5f
   commit L53
 SET53_2:
-  range 61 7a
+  range 0x61 0x7a
 L53:
   partialcommit __NEXT__
   condjump 6 CTR6
@@ -714,11 +719,11 @@ TYPE:
 UNSIGNED:
   call __prefix
   opencapture 40
-  range 30 39
+  range 0x30 0x39
 L55:
   catch L54
 LOOP54:
-  range 30 39
+  range 0x30 0x39
 L56:
   partialcommit LOOP54
 L54:
@@ -728,7 +733,7 @@ L54:
 BIT:
   call __prefix
   opencapture 41
-  range 30 31
+  range 0x30 0x31
 L57:
   closecapture 41
   ret
@@ -736,7 +741,7 @@ L57:
 COLON:
   call __prefix
   opencapture 42
-  char 3a
+  char 0x3a
   closecapture 42
   ret
 

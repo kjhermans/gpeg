@@ -37,6 +37,8 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <inttypes.h>
 
 #include <andy/vec_list_t.h>
+#include <andy/array.h>
+#include <andy/linkedlist.h>
 
 /**
  * END
@@ -279,6 +281,7 @@ void gpeg_engine_set_maxinstr
 typedef struct gpege_node gpege_node_t;
 
 MAKE_ARRAY_HEADER(gpege_node_t*, gpege_nodelist_)
+//MAKE_LLIST_HEADER(gpege_node_t*, gpege_nodelist_)
 
 struct gpege_node
 {

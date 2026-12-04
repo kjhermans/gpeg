@@ -52,7 +52,7 @@ sub disassemble
       push @bytes, ord($byte);
     }
     my $opcode = $bytes[ 0 ] >> 4;
-    $output .= "L_" . sprintf("%.6d", ($label * 4)) . ": ";
+    $output .= "L_" . sprintf("%.6d", ($label * 1)) . ": ";
     if ($opcode == 0) {
       if ($bytes[ 0 ] & 0xf) {
         if ($bytes[ 0 ] == 0xf) {
@@ -86,16 +86,16 @@ sub disassemble
         );
       }
     } elsif ($opcode == 1) {
-      my $R = $bytes[ 0 ] & 0x08;
+      my $R = 1; #$bytes[ 0 ] & 0x08;
       my $nbits = ($bytes[ 0 ] & 0x07) + 1;
       if ($R && $nbits == 8 && $bytes[ 1 ] == 0xff) {
         if ($bytes[ 2 ] == $bytes[ 3 ]) {
-          $output .= "char " . sprintf("%.2x", $bytes[ 2 ]);
+          $output .= "char 0x" . sprintf("%.2x", $bytes[ 2 ]);
         } elsif ($bytes[ 2 ] == 0x00 && $bytes[ 3 ] == 0xff) {
           $output .= "any";
         } else {
-          $output .= "range " .
-                     sprintf("%2.x", $bytes[ 2 ]) . ' ' .
+          $output .= "range 0x" .
+                     sprintf("%.2x", $bytes[ 2 ]) . ' 0x' .
                      sprintf("%.2x", $bytes[ 3 ]);
         }
       } else {

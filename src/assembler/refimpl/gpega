@@ -42,6 +42,8 @@ Where options are:
       $outputfile = shift @ARGV || die "No output file specified.";
     } elsif ($arg eq 'S') {
       $callmapfile = shift @ARGV || die "No call map file specified.";
+    } elsif ($arg eq '-opt-duplabel') {
+      ##.. do nothing for now
     } else {
       die "Unrecognized option -$arg.";
     }
@@ -94,48 +96,49 @@ sub tokenize
       push @tokens, { type => 'label', label => $1 };
     } elsif ($input =~ s/^end(\s+([0-9]+))?//) {
       push @tokens, { type => 'end', code => $2 };
-    } elsif ($input =~ s/^char\s+([a-fA-F0-9]{2})//) {
-      push @tokens, { type => 'range', from => hex($1), until => hex($1) };
-    } elsif ($input =~ s/^range\s+([a-fA-F0-9]{2})\s+([a-fA-F0-9]{2})//) {
-      push @tokens, { type => 'range', from => hex($1), until => hex($2) };
+    } elsif ($input =~ s/^char\s+(0x[a-fA-F0-9]{2}|[0-9]+)//) {
+      my $n = $1; if ($n =~ s/^0x//) { $n = hex($n); }
+      push @tokens, { type => 'range', from => $n, until => $n };
+    } elsif ($input =~ s/^range\s+(0x[a-fA-F0-9]{2}|[0-9]+)\s+(0x[a-fA-F0-9]{2}|[0-9]+)//) {
+      my ($n, $m) = ($1, $2);
+      if ($n =~ s/^0x//) { $n = hex($n); }
+      if ($m =~ s/^0x//) { $m = hex($m); }
+      push @tokens, { type => 'range', from => $n, until => $m };
     } elsif ($input =~ s/^(ret|failtwice|fail)//) {
       push @tokens, { type => $1 };
     } elsif ($input =~ s/^any//) {
       push @tokens, { type => 'range',from => 0, until => 255, truerange => 1 };
-    } elsif ($input =~ s/^limit\s+([01])\s+([0-9]+)\s+([0-9]+)//) {
-      my ($E, $S, $reg) = ($1, $2, $3);
-      push @tokens, { type => 'limit', E => $E, S => $S, reg => $reg };
-    } elsif ($input =~ s/^bitmask\s+//) {
-      my ($truerange, $nbits, $bitmask, $from, $until) = (1, 8, 0xff, 0, 0);
-      if ($input =~ s/^\s*(true|false)\s+([0-9]+)//) {
-        $truerange = ($1 eq 'true') ? 1 : 0;
-        $nbits = $2;
-      }
-      if ($input =~ s/^\s+([a-fA-F0-9]{2})//) {
-        $from = hex($1);
-        $until = $from;
-        if ($input =~ s/^\s+([a-fA-F0-9]{2})//) {
-          $until = hex($1);
-          if ($input =~ s/^\s+([a-fA-F0-9]{2})//) {
-            $bitmask = hex($1);
-          }
-        }
-      }
-      push @tokens, {
-        type => 'range',
-        from => $from,
-        until => $until,
-        bitmask => $bitmask,
-        truerange => $truerange,
-        nbits => $nbits,
-      };
-    } elsif ($input =~ s/^bitmask\s+([a-fA-F0-9]{2})\s+([a-fA-F0-9]{2})//) {
-      push @tokens, {
-        type => 'range',
-        bitmask => hex($1),
-        from => hex($2),
-        until => hex($2)
-      };
+#    } elsif ($input =~ s/^bitmask\s+//) {
+#      my ($truerange, $nbits, $bitmask, $from, $until) = (1, 8, 0xff, 0, 0);
+#      if ($input =~ s/^\s*(true|false)\s+([0-9]+)//) {
+#        $truerange = ($1 eq 'true') ? 1 : 0;
+#        $nbits = $2;
+#      }
+#      if ($input =~ s/^\s+([a-fA-F0-9]{2})//) {
+#        $from = hex($1);
+#        $until = $from;
+#        if ($input =~ s/^\s+([a-fA-F0-9]{2})//) {
+#          $until = hex($1);
+#          if ($input =~ s/^\s+([a-fA-F0-9]{2})//) {
+#            $bitmask = hex($1);
+#          }
+#        }
+#      }
+#      push @tokens, {
+#        type => 'range',
+#        from => $from,
+#        until => $until,
+#        bitmask => $bitmask,
+#        truerange => $truerange,
+#        nbits => $nbits,
+#      };
+#    } elsif ($input =~ s/^bitmask\s+([a-fA-F0-9]{2})\s+([a-fA-F0-9]{2})//) {
+#      push @tokens, {
+#        type => 'range',
+#        bitmask => hex($1),
+#        from => hex($2),
+#        until => hex($2)
+#      };
     } elsif ($input =~ s/^(open|close)capture\s+([0-9]+)//) {
       push @tokens, { type => "$1capture", reg => $2 };
     } elsif ($input =~ s/^counter\s+([0-9]+)\s+([0-9]+)//) {
@@ -166,7 +169,7 @@ sub first_pass
   for (my $i=0; $i < scalar(@tokens); $i++) {
     my $token = $tokens[ $i ];
     if ($token->{type} eq 'label') {
-      $labels{$token->{label}} = $bc_offset * 4;
+      $labels{$token->{label}} = $bc_offset;
     } else {
       ++$bc_offset;
     }
@@ -215,7 +218,7 @@ sub second_pass
     } elsif ($token->{type} =~ /^(call|catch|(back|partial|)commit)$/) {
       my $offset;
       if ($token->{label} eq '__NEXT__') {
-        $offset = (($bc_offset + 1) * 4);
+        $offset = ($bc_offset + 1);
       } elsif (!defined($labels{$token->{label}})) {
         die "Could not resolve label $token->{label}.";
       } else {

@@ -67,7 +67,7 @@ gpege_action_t;
 MAKE_ARRAY_HEADER(gpege_action_t, gpege_actionlist_);
 
 #define GPEGU_INSTR_OFFSET(_ptr8) \
-  (uint32_t)(((_ptr8[1]&0x0f)<<16)|(_ptr8[2]<<8)|_ptr8[3])
+  (uint32_t)((((_ptr8[1]&0x0f)<<16)|(_ptr8[2]<<8)|_ptr8[3])<<2)
 
 typedef struct
 {

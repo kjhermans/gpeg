@@ -34,6 +34,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <gpeg/engine/lib.h>
 
 MAKE_ARRAY_CODE(gpege_node_t*, gpege_nodelist_);
+//MAKE_LLIST_CODE(gpege_node_t*, gpege_nodelist_);
 
 /**
  * Simple bubble sort

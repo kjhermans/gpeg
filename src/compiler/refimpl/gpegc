@@ -72,10 +72,12 @@ Options:
 -G <path>    Generate C code for the parse tree.
 -m <path>    Output slotmap.json file.
 -M <path>    Output slotmap.h file.
+
+--opt-noctr
 ";
     exit 0;
   } else {
-    die "Unknown argument '$arg'";
+    die "Unknown argument $arg";
   }
 }
 
@@ -483,7 +485,7 @@ sub compile_token
   } elsif ($token->{type} eq 'string') {
     return compile_token_string($token);
   } elsif ($token->{type} eq 'char') {
-    return compile_quantifier($token, "  char $token->{string}\n");
+    return compile_quantifier($token, "  char 0x$token->{string}\n");
   } elsif ($token->{type} eq 'bits') {
     return compile_token_bits($token);
   } elsif ($token->{type} eq 'maskedchar') {
@@ -677,16 +679,16 @@ sub compile_token_string_ci
     } elsif ($chr >= ord('A') && $chr <= ord('Z')) {
       $chr1 = $chr + 32;
     } else {
-      $asm .= sprintf("  char %.2x\n", $chr);
+      $asm .= sprintf("  char 0x%.2x\n", $chr);
       next;
     }
     my $l1 = ++$labelcount;
     my $l2 = ++$labelcount;
     $asm .= "  catch __L$l1\n" .
-            "  char " . sprintf("%.2x", $chr) . "\n" .
+            "  char 0x" . sprintf("%.2x", $chr) . "\n" .
             "  commit __L$l2\n" .
             "__L$l1:\n" .
-            "  char " . sprintf("%.2x", $chr1) . "\n" .
+            "  char 0x" . sprintf("%.2x", $chr1) . "\n" .
             "__L$l2:\n";
   }
   return $asm;
@@ -700,7 +702,6 @@ sub compile_token_string
   if ($token->{ci}) {
     return compile_token_string_ci($string);
   }
-  my @buffer;
   while (length($string)) {
     my $char;
     if ($string =~ s/^(\\x[0-9a-fA-f]{2})//
@@ -708,24 +709,10 @@ sub compile_token_string
         || $string =~ s/^(.)//s)
     {
       $char = unescape($1);
-      if (scalar(@buffer) == 3) {
-        $subasm .= sprintf(
-                     "  quad %.2x%.2x%.2x%.2x\n"
-                     , ord($buffer[0])
-                     , ord($buffer[1])
-                     , ord($buffer[2])
-                     , ord($char)
-                   );
-        @buffer = ();
-      } else {
-        push @buffer, $char;
-      }
+      $subasm .= sprintf("  char 0x%.2x\n", ord($char));
     } else {
       die "Unknown character at '$string'";
     }
-  }
-  foreach my $char (@buffer) {
-    $subasm .= sprintf("  char %.2x\n", ord($char));
   }
   return compile_quantifier($token, $subasm);
 }
@@ -811,7 +798,7 @@ sub compile_quantifier
     return (($refsub eq 'CODE') ? &$subasm(@_) : $subasm);
   }
   if ($quant->[0] > 1) {
-    if ($nocounter) {
+    if ($nocounter || $quant->[0] < 4) {
       for (my $i=0; $i < $quant->[0]; $i++) {
         $asm .= (($refsub eq 'CODE') ? &$subasm(@_) : $subasm);
       }
@@ -845,7 +832,7 @@ sub compile_quantifier
               "  commit __L$l1\n" .
               "__L$l1:\n";
     } else {
-      if ($nocounter) {
+      if ($nocounter || $q < 3) {
         for (my $i=0; $i < $q; $i++) {
           $asm .= "  catch __L$i" . "_$l1\n" .
                   "__L$i" . "_$l2:\n" .

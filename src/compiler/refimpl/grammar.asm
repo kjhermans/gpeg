@@ -1,4 +1,4 @@
--- GPEG compiler, release 0.6.10
+-- GPEG compiler, release 0.7.1
 
   call GRAMMAR
   end 0
@@ -23,18 +23,18 @@ L1:
 S:
   opencapture 2
   catch MACRO6_1
-  char 20
+  char 0x20
   commit L6
 MACRO6_1:
-  range 07 0d
+  range 0x07 0x0d
 L6:
   catch L5
 LOOP5:
   catch MACRO7_1
-  char 20
+  char 0x20
   commit L7
 MACRO7_1:
-  range 07 0d
+  range 0x07 0x0d
 L7:
   partialcommit LOOP5
 L5:
@@ -43,40 +43,40 @@ L5:
 
 MULTILINECOMMENT:
   opencapture 3
-  char 2d
-  char 2d
-  char 5b
-  char 5b
+  char 0x2d
+  char 0x2d
+  char 0x5b
+  char 0x5b
   catch L8
 LOOP8:
   catch L9
-  char 5d
-  char 5d
+  char 0x5d
+  char 0x5d
   failtwice
 L9:
   any
   partialcommit LOOP8
 L8:
-  char 5d
-  char 5d
+  char 0x5d
+  char 0x5d
   closecapture 3
   ret
 
 COMMENT:
   opencapture 4
-  char 2d
-  char 2d
+  char 0x2d
+  char 0x2d
   catch L10
 LOOP10:
   catch SET11_0
-  range 00 09
+  range 0x00 0x09
   commit L11
 SET11_0:
-  range 0b ff
+  range 0x0b 0xff
 L11:
   partialcommit LOOP10
 L10:
-  char 0a
+  char 0x0a
   closecapture 4
   ret
 
@@ -218,45 +218,45 @@ L27:
 Q_ZEROORONE:
   call __prefix
   opencapture 14
-  char 3f
+  char 0x3f
   closecapture 14
   ret
 
 Q_ONEORMORE:
   call __prefix
   opencapture 15
-  char 2b
+  char 0x2b
   closecapture 15
   ret
 
 Q_ZEROORMORE:
   call __prefix
   opencapture 16
-  char 2a
+  char 0x2a
   closecapture 16
   ret
 
 Q_FROMTO:
   call __prefix
   opencapture 17
-  char 5e
+  char 0x5e
   opencapture 18
-  range 30 39
+  range 0x30 0x39
 L37:
   catch L36
 LOOP36:
-  range 30 39
+  range 0x30 0x39
 L38:
   partialcommit LOOP36
 L36:
   closecapture 18
-  char 2d
+  char 0x2d
   opencapture 19
-  range 30 39
+  range 0x30 0x39
 L40:
   catch L39
 LOOP39:
-  range 30 39
+  range 0x30 0x39
 L41:
   partialcommit LOOP39
 L39:
@@ -267,14 +267,14 @@ L39:
 Q_UNTIL:
   call __prefix
   opencapture 20
-  char 5e
-  char 2d
+  char 0x5e
+  char 0x2d
   opencapture 21
-  range 30 39
+  range 0x30 0x39
 L43:
   catch L42
 LOOP42:
-  range 30 39
+  range 0x30 0x39
 L44:
   partialcommit LOOP42
 L42:
@@ -285,31 +285,31 @@ L42:
 Q_FROM:
   call __prefix
   opencapture 22
-  char 5e
+  char 0x5e
   opencapture 23
-  range 30 39
+  range 0x30 0x39
 L46:
   catch L45
 LOOP45:
-  range 30 39
+  range 0x30 0x39
 L47:
   partialcommit LOOP45
 L45:
   closecapture 23
-  char 2d
+  char 0x2d
   closecapture 22
   ret
 
 Q_SPECIFIC:
   call __prefix
   opencapture 24
-  char 5e
+  char 0x5e
   opencapture 25
-  range 30 39
+  range 0x30 0x39
 L49:
   catch L48
 LOOP48:
-  range 30 39
+  range 0x30 0x39
 L50:
   partialcommit LOOP48
 L48:
@@ -320,7 +320,7 @@ L48:
 Q_VAR:
   call __prefix
   opencapture 26
-  char 5e
+  char 0x5e
   call BOPEN
   call VARREFERENCE
   call BCLOSE
@@ -390,27 +390,27 @@ L51:
 BITMASK:
   call __prefix
   opencapture 28
-  char 7c
+  char 0x7c
   catch SET67_0
-  range 30 31
+  range 0x30 0x31
   commit L67
 SET67_0:
-  range 5f 5f
+  range 0x5f 0x5f
 L67:
   catch L66
   counter 1 7
 CTR1:
   catch SET68_0
-  range 30 31
+  range 0x30 0x31
   commit L68
 SET68_0:
-  range 5f 5f
+  range 0x5f 0x5f
 L68:
   partialcommit __NEXT__
   condjump 1 CTR1
   commit __NEXT__
 L66:
-  char 7c
+  char 0x7c
   closecapture 28
   ret
 
@@ -450,115 +450,115 @@ SET:
   call ABOPEN
   catch L69
   opencapture 33
-  char 5e
+  char 0x5e
   closecapture 33
   commit __NEXT__
 L69:
   catch L72
   opencapture 34
   catch L74
-  char 5c
+  char 0x5c
   catch L76
   catch SET77_0
-  range 2d 2d
+  range 0x2d 0x2d
   commit L77
 SET77_0:
   catch SET77_1
-  range 5c 5d
+  range 0x5c 0x5d
   commit L77
 SET77_1:
   catch SET77_2
-  range 6e 6e
+  range 0x6e 0x6e
   commit L77
 SET77_2:
   catch SET77_3
-  range 72 72
+  range 0x72 0x72
   commit L77
 SET77_3:
   catch SET77_4
-  range 74 74
+  range 0x74 0x74
   commit L77
 SET77_4:
-  range 76 76
+  range 0x76 0x76
 L77:
   commit L75
 L76:
-  char 78
+  char 0x78
   counter 2 2
 CTR2:
   catch SET79_0
-  range 30 39
+  range 0x30 0x39
   commit L79
 SET79_0:
   catch SET79_1
-  range 41 46
+  range 0x41 0x46
   commit L79
 SET79_1:
-  range 61 66
+  range 0x61 0x66
 L79:
   condjump 2 CTR2
 L75:
   commit L73
 L74:
   catch SET81_0
-  range 00 5b
+  range 0x00 0x5b
   commit L81
 SET81_0:
-  range 5e ff
+  range 0x5e 0xff
 L81:
 L73:
   closecapture 34
-  char 2d
+  char 0x2d
   opencapture 35
   catch L83
-  char 5c
+  char 0x5c
   catch L85
   catch SET86_0
-  range 2d 2d
+  range 0x2d 0x2d
   commit L86
 SET86_0:
   catch SET86_1
-  range 5c 5d
+  range 0x5c 0x5d
   commit L86
 SET86_1:
   catch SET86_2
-  range 6e 6e
+  range 0x6e 0x6e
   commit L86
 SET86_2:
   catch SET86_3
-  range 72 72
+  range 0x72 0x72
   commit L86
 SET86_3:
   catch SET86_4
-  range 74 74
+  range 0x74 0x74
   commit L86
 SET86_4:
-  range 76 76
+  range 0x76 0x76
 L86:
   commit L84
 L85:
-  char 78
+  char 0x78
   counter 3 2
 CTR3:
   catch SET88_0
-  range 30 39
+  range 0x30 0x39
   commit L88
 SET88_0:
   catch SET88_1
-  range 41 46
+  range 0x41 0x46
   commit L88
 SET88_1:
-  range 61 66
+  range 0x61 0x66
 L88:
   condjump 3 CTR3
 L84:
   commit L82
 L83:
   catch SET90_0
-  range 00 5b
+  range 0x00 0x5b
   commit L90
 SET90_0:
-  range 5e ff
+  range 0x5e 0xff
 L90:
 L82:
   closecapture 35
@@ -566,54 +566,54 @@ L82:
 L72:
   opencapture 36
   catch L93
-  char 5c
+  char 0x5c
   catch L95
   catch SET96_0
-  range 2d 2d
+  range 0x2d 0x2d
   commit L96
 SET96_0:
   catch SET96_1
-  range 5c 5d
+  range 0x5c 0x5d
   commit L96
 SET96_1:
   catch SET96_2
-  range 6e 6e
+  range 0x6e 0x6e
   commit L96
 SET96_2:
   catch SET96_3
-  range 72 72
+  range 0x72 0x72
   commit L96
 SET96_3:
   catch SET96_4
-  range 74 74
+  range 0x74 0x74
   commit L96
 SET96_4:
-  range 76 76
+  range 0x76 0x76
 L96:
   commit L94
 L95:
-  char 78
+  char 0x78
   counter 4 2
 CTR4:
   catch SET98_0
-  range 30 39
+  range 0x30 0x39
   commit L98
 SET98_0:
   catch SET98_1
-  range 41 46
+  range 0x41 0x46
   commit L98
 SET98_1:
-  range 61 66
+  range 0x61 0x66
 L98:
   condjump 4 CTR4
 L94:
   commit L92
 L93:
   catch SET100_0
-  range 00 5b
+  range 0x00 0x5b
   commit L100
 SET100_0:
-  range 5e ff
+  range 0x5e 0xff
 L100:
 L92:
   closecapture 36
@@ -623,108 +623,108 @@ LOOP70:
   catch L102
   opencapture 34
   catch L104
-  char 5c
+  char 0x5c
   catch L106
   catch SET107_0
-  range 2d 2d
+  range 0x2d 0x2d
   commit L107
 SET107_0:
   catch SET107_1
-  range 5c 5d
+  range 0x5c 0x5d
   commit L107
 SET107_1:
   catch SET107_2
-  range 6e 6e
+  range 0x6e 0x6e
   commit L107
 SET107_2:
   catch SET107_3
-  range 72 72
+  range 0x72 0x72
   commit L107
 SET107_3:
   catch SET107_4
-  range 74 74
+  range 0x74 0x74
   commit L107
 SET107_4:
-  range 76 76
+  range 0x76 0x76
 L107:
   commit L105
 L106:
-  char 78
+  char 0x78
   counter 5 2
 CTR5:
   catch SET109_0
-  range 30 39
+  range 0x30 0x39
   commit L109
 SET109_0:
   catch SET109_1
-  range 41 46
+  range 0x41 0x46
   commit L109
 SET109_1:
-  range 61 66
+  range 0x61 0x66
 L109:
   condjump 5 CTR5
 L105:
   commit L103
 L104:
   catch SET111_0
-  range 00 5b
+  range 0x00 0x5b
   commit L111
 SET111_0:
-  range 5e ff
+  range 0x5e 0xff
 L111:
 L103:
   closecapture 34
-  char 2d
+  char 0x2d
   opencapture 35
   catch L113
-  char 5c
+  char 0x5c
   catch L115
   catch SET116_0
-  range 2d 2d
+  range 0x2d 0x2d
   commit L116
 SET116_0:
   catch SET116_1
-  range 5c 5d
+  range 0x5c 0x5d
   commit L116
 SET116_1:
   catch SET116_2
-  range 6e 6e
+  range 0x6e 0x6e
   commit L116
 SET116_2:
   catch SET116_3
-  range 72 72
+  range 0x72 0x72
   commit L116
 SET116_3:
   catch SET116_4
-  range 74 74
+  range 0x74 0x74
   commit L116
 SET116_4:
-  range 76 76
+  range 0x76 0x76
 L116:
   commit L114
 L115:
-  char 78
+  char 0x78
   counter 6 2
 CTR6:
   catch SET118_0
-  range 30 39
+  range 0x30 0x39
   commit L118
 SET118_0:
   catch SET118_1
-  range 41 46
+  range 0x41 0x46
   commit L118
 SET118_1:
-  range 61 66
+  range 0x61 0x66
 L118:
   condjump 6 CTR6
 L114:
   commit L112
 L113:
   catch SET120_0
-  range 00 5b
+  range 0x00 0x5b
   commit L120
 SET120_0:
-  range 5e ff
+  range 0x5e 0xff
 L120:
 L112:
   closecapture 35
@@ -732,54 +732,54 @@ L112:
 L102:
   opencapture 36
   catch L123
-  char 5c
+  char 0x5c
   catch L125
   catch SET126_0
-  range 2d 2d
+  range 0x2d 0x2d
   commit L126
 SET126_0:
   catch SET126_1
-  range 5c 5d
+  range 0x5c 0x5d
   commit L126
 SET126_1:
   catch SET126_2
-  range 6e 6e
+  range 0x6e 0x6e
   commit L126
 SET126_2:
   catch SET126_3
-  range 72 72
+  range 0x72 0x72
   commit L126
 SET126_3:
   catch SET126_4
-  range 74 74
+  range 0x74 0x74
   commit L126
 SET126_4:
-  range 76 76
+  range 0x76 0x76
 L126:
   commit L124
 L125:
-  char 78
+  char 0x78
   counter 7 2
 CTR7:
   catch SET128_0
-  range 30 39
+  range 0x30 0x39
   commit L128
 SET128_0:
   catch SET128_1
-  range 41 46
+  range 0x41 0x46
   commit L128
 SET128_1:
-  range 61 66
+  range 0x61 0x66
 L128:
   condjump 7 CTR7
 L124:
   commit L122
 L123:
   catch SET130_0
-  range 00 5b
+  range 0x00 0x5b
   commit L130
 SET130_0:
-  range 5e ff
+  range 0x5e 0xff
 L130:
 L122:
   closecapture 36
@@ -793,7 +793,7 @@ L70:
 VARREFERENCE:
   call __prefix
   opencapture 37
-  char 24
+  char 0x24
   catch L132
   call IDENT
   commit L131
@@ -817,9 +817,9 @@ L134:
 LIMITEDCALL:
   call __prefix
   opencapture 39
-  char 3c
-  char 3a
-  char 24
+  char 0x3c
+  char 0x3a
+  char 0x24
   call IDENT
   call COLON
   call BIT
@@ -830,60 +830,60 @@ LIMITEDCALL:
   catch L135
 LOOP135:
   catch MACRO136_1
-  char 20
+  char 0x20
   commit L136
 MACRO136_1:
-  range 07 0d
+  range 0x07 0x0d
 L136:
   partialcommit LOOP135
 L135:
-  char 3e
+  char 0x3e
   closecapture 39
   ret
 
 LEFTARROW:
   call __prefix
   opencapture 40
-  char 3c
-  char 2d
+  char 0x3c
+  char 0x2d
   closecapture 40
   ret
 
 NOT:
   call __prefix
   opencapture 41
-  char 21
+  char 0x21
   closecapture 41
   ret
 
 AND:
   call __prefix
   opencapture 42
-  char 26
+  char 0x26
   closecapture 42
   ret
 
 MACRO:
   call __prefix
   opencapture 43
-  char 25
+  char 0x25
   catch SET137_0
-  range 41 5a
+  range 0x41 0x5a
   commit L137
 SET137_0:
-  range 61 7a
+  range 0x61 0x7a
 L137:
   catch L138
 LOOP138:
   catch SET139_0
-  range 30 39
+  range 0x30 0x39
   commit L139
 SET139_0:
   catch SET139_1
-  range 41 5a
+  range 0x41 0x5a
   commit L139
 SET139_1:
-  range 61 7a
+  range 0x61 0x7a
 L139:
   partialcommit LOOP138
 L138:
@@ -893,11 +893,11 @@ L138:
 ENDFORCE:
   call __prefix
   opencapture 44
-  char 5f
-  char 5f
-  char 65
-  char 6e
-  char 64
+  char 0x5f
+  char 0x5f
+  char 0x65
+  char 0x6e
+  char 0x64
   call S
   call NUMBER
   closecapture 44
@@ -906,41 +906,41 @@ ENDFORCE:
 ANNOTATION:
   call __prefix
   opencapture 45
-  char 40
-  char 40
+  char 0x40
+  char 0x40
   call IDENT
   opencapture 46
   catch L140
 LOOP140:
   catch SET141_0
-  range 00 09
+  range 0x00 0x09
   commit L141
 SET141_0:
-  range 0b ff
+  range 0x0b 0xff
 L141:
   partialcommit LOOP140
 L140:
   closecapture 46
-  char 0a
+  char 0x0a
   closecapture 45
   ret
 
 HEXLITERAL:
   call __prefix
   opencapture 47
-  char 30
-  char 78
+  char 0x30
+  char 0x78
   counter 8 2
 CTR8:
   catch SET142_0
-  range 30 39
+  range 0x30 0x39
   commit L142
 SET142_0:
   catch SET142_1
-  range 41 46
+  range 0x41 0x46
   commit L142
 SET142_1:
-  range 61 66
+  range 0x61 0x66
 L142:
   condjump 8 CTR8
   closecapture 47
@@ -949,11 +949,11 @@ L142:
 NUMBER:
   call __prefix
   opencapture 48
-  range 30 39
+  range 0x30 0x39
 L144:
   catch L143
 LOOP143:
-  range 30 39
+  range 0x30 0x39
 L145:
   partialcommit LOOP143
 L143:
@@ -965,7 +965,7 @@ STRING:
   opencapture 49
   call STRINGLITERAL
   catch L146
-  char 69
+  char 0x69
   commit __NEXT__
 L146:
   closecapture 49
@@ -974,90 +974,90 @@ L146:
 OR:
   call __prefix
   opencapture 50
-  char 2f
+  char 0x2f
   closecapture 50
   ret
 
 ANY:
   call __prefix
   opencapture 51
-  char 2e
+  char 0x2e
   closecapture 51
   ret
 
 STRINGLITERAL:
   call __prefix
   opencapture 52
-  char 27
+  char 0x27
   opencapture 53
   catch L147
 LOOP147:
   catch L149
-  char 5c
+  char 0x5c
   catch L151
   catch SET152_0
-  range 27 27
+  range 0x27 0x27
   commit L152
 SET152_0:
   catch SET152_1
-  range 5c 5c
+  range 0x5c 0x5c
   commit L152
 SET152_1:
   catch SET152_2
-  range 6e 6e
+  range 0x6e 0x6e
   commit L152
 SET152_2:
   catch SET152_3
-  range 72 72
+  range 0x72 0x72
   commit L152
 SET152_3:
   catch SET152_4
-  range 74 74
+  range 0x74 0x74
   commit L152
 SET152_4:
-  range 76 76
+  range 0x76 0x76
 L152:
   commit L150
 L151:
-  char 78
+  char 0x78
   counter 9 2
 CTR9:
   catch SET154_0
-  range 30 39
+  range 0x30 0x39
   commit L154
 SET154_0:
   catch SET154_1
-  range 41 46
+  range 0x41 0x46
   commit L154
 SET154_1:
-  range 61 66
+  range 0x61 0x66
 L154:
   condjump 9 CTR9
 L150:
   commit L148
 L149:
   catch SET156_0
-  range 00 26
+  range 0x00 0x26
   commit L156
 SET156_0:
   catch SET156_1
-  range 28 5b
+  range 0x28 0x5b
   commit L156
 SET156_1:
-  range 5d ff
+  range 0x5d 0xff
 L156:
 L148:
   partialcommit LOOP147
 L147:
   closecapture 53
-  char 27
+  char 0x27
   closecapture 52
   ret
 
 BIT:
   call __prefix
   opencapture 54
-  range 30 31
+  range 0x30 0x31
 L157:
   closecapture 54
   ret
@@ -1066,31 +1066,31 @@ IDENT:
   call __prefix
   opencapture 55
   catch SET158_0
-  range 41 5a
+  range 0x41 0x5a
   commit L158
 SET158_0:
   catch SET158_1
-  range 5f 5f
+  range 0x5f 0x5f
   commit L158
 SET158_1:
-  range 61 7a
+  range 0x61 0x7a
 L158:
   catch L159
   counter 11 63
 CTR11:
   catch SET160_0
-  range 30 39
+  range 0x30 0x39
   commit L160
 SET160_0:
   catch SET160_1
-  range 41 5a
+  range 0x41 0x5a
   commit L160
 SET160_1:
   catch SET160_2
-  range 5f 5f
+  range 0x5f 0x5f
   commit L160
 SET160_2:
-  range 61 7a
+  range 0x61 0x7a
 L160:
   partialcommit __NEXT__
   condjump 11 CTR11
@@ -1102,56 +1102,56 @@ L159:
 BOPEN:
   call __prefix
   opencapture 56
-  char 28
+  char 0x28
   closecapture 56
   ret
 
 BCLOSE:
   call __prefix
   opencapture 57
-  char 29
+  char 0x29
   closecapture 57
   ret
 
 CBOPEN:
   call __prefix
   opencapture 58
-  char 7b
+  char 0x7b
   closecapture 58
   ret
 
 CBCLOSE:
   call __prefix
   opencapture 59
-  char 7d
+  char 0x7d
   closecapture 59
   ret
 
 ABOPEN:
   call __prefix
   opencapture 60
-  char 5b
+  char 0x5b
   closecapture 60
   ret
 
 ABCLOSE:
   call __prefix
   opencapture 61
-  char 5d
+  char 0x5d
   closecapture 61
   ret
 
 COLON:
   call __prefix
   opencapture 62
-  char 3a
+  char 0x3a
   closecapture 62
   ret
 
 SEMICOLON:
   call __prefix
   opencapture 63
-  char 3b
+  char 0x3b
   closecapture 63
   ret
 

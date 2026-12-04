@@ -38,8 +38,8 @@ LIMITINSTR         <- 'limit' S BIT S UNSIGNED S SLOT
 OPENCAPTUREINSTR   <- 'opencapture' S SLOT
 PARTIALCOMMITINSTR <- 'partialcommit' S LABEL
 RETINSTR           <- 'ret'
-CHARINSTR          <- 'char' S HEXBYTE
-RANGEINSTR         <- 'range' S HEXBYTE S HEXBYTE
+CHARINSTR          <- 'char' S '0x' HEXBYTE
+RANGEINSTR         <- 'range' S '0x' HEXBYTE S '0x' HEXBYTE
 BITMASKINSTR       <- 'bitmask' S (BOOLEAN UNSIGNED)? ( HEXBYTE S )^1-3
 ANYINSTR           <- 'any'
 VARINSTR           <- 'var' S SLOT

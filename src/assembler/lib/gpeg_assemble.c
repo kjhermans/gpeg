@@ -60,9 +60,11 @@ int gpeg_asm_label
 
   if (phase == GPEG_FNC_PRENODE) {
     if (state->pass == 1) {
+      vec_t* name = &(node->children.list[ 0 ]->vec);
+      unsigned value = state->offset / GPEG_INSTR_SIZE;
       vec_t offset = { 0 };
-      vec_append(&offset, &(state->offset), sizeof(state->offset));
-      if (hash_put(&(state->offsets), &(node->children.list[ 0 ]->vec), &offset)) {
+      vec_append(&offset, &value, sizeof(value));
+      if (hash_put(&(state->offsets), name, &offset)) {
         if (state->error) {
           vec_printf(state->error,
             "Duplicate label detected; label '%s'.\n"
@@ -118,7 +120,7 @@ int gpeg_asm_labeled_instr
   unsigned* offset;
 
   if (0 == strcmp(label, "__NEXT__")) {
-    o = state->bytecode->size + GPEG_INSTR_SIZE;
+    o = (state->bytecode->size / 4) + 1; //state->bytecode->size + GPEG_INSTR_SIZE;
     offset = &o;
   } else {
     vec_t tuple = { 0 };
@@ -138,7 +140,7 @@ int gpeg_asm_labeled_instr
       offset = (unsigned*)(tuple.data);
     }
   }
-  if (*offset == state->bytecode->size) {
+  if (*offset == state->bytecode->size / GPEG_INSTR_SIZE) { //state->bytecode->size) {
     if (state->error) {
       vec_printf(state->error,
         "Endless loop detected in instruction %u, label '%s'.\n"

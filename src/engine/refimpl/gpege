@@ -27,6 +27,8 @@ Where options are:
       $inputfile = shift @ARGV || die "No input file specified.";
     } elsif ($arg eq 'c') {
       $bytecodefile = shift @ARGV || die "No output file specified.";
+    } elsif ($arg eq 'v') {
+      ##.. verbose mode, ignore
     } else {
       die "Unrecognized option -$arg.";
     }
@@ -73,7 +75,7 @@ sub run
       sprintf(
         "%.8d: %.8d: %s: %.8d: %s: #s=%d\n"
         , $instrcnt
-        , $instrptr
+        , ($instrptr/4)
         , $opcodestr[$opcode]
         , $inputptr
         , input_fragment($input, $inputptr)
@@ -278,7 +280,7 @@ sub fail_stack
   print STDERR "-- FAIL: ";
   while (scalar(@{$stack})) {
     my $elt = pop_stack($stack, $actions, $counters);
-    print STDERR "$elt->{type} $elt->{instrptr}, ";
+    print STDERR "$elt->{type} " . ($elt->{instrptr}/4) . ", ";
     if ($elt->{type} eq 'CATCH') {
       print STDERR "\n";
       return ($elt->{instrptr}, $elt->{inputptr});
@@ -295,7 +297,7 @@ sub get_offset
     ((ord(substr($bytecode, $instrptr+1)) & 0x0f) << 16) |
      (ord(substr($bytecode, $instrptr+2)) << 8) |
       ord(substr($bytecode, $instrptr+3))
-  );
+  ) * 4;
 }
 
 sub input_fragment

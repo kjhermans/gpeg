@@ -389,7 +389,7 @@ void gpeg_engine_run_call
 {
   gpege_stackelt_t elt = {
     .type = STACK_CALL,
-    .instrptr= state->instrptr + 4,
+    .instrptr = state->instrptr + 4,
     .inputptr = state->inputptr,
     .actioncount = state->actions.count,
     .capturecount = state->captures.count,
@@ -556,7 +556,7 @@ int gpeg_engine_run_counter
   (uint8_t* instr8, gpege_state_t* state)
 {
   uint8_t ctr = ((instr8[0] & 0x0f) << 4) | ((instr8[1] & 0xf0) >> 4);
-  uint32_t value = GPEGU_INSTR_OFFSET(instr8);
+  uint32_t value = (GPEGU_INSTR_OFFSET(instr8) / 4); // FIX! COunter value is NOT an offset!
   if (state->countercount >= GPEGE_MAX_COUNTERS) {
     RETURN_ERR(GPEGE_ERR_MAXCOUNTER);
   }
@@ -675,7 +675,7 @@ int gpeg_engine_run
       result->maxinputptr = state.inputptr;
     }
 
-DEBUGPOINT_INSTRUCTION
+    DEBUGPOINT_INSTRUCTION
 
     switch (opcode) {
     case OP_END:
@@ -730,9 +730,7 @@ DEBUGPOINT_INSTRUCTION
     }
 
     if (state.failed) {
-
-DEBUGPOINT_FAIL
-
+      DEBUGPOINT_FAIL
       CHECK2(gpeg_engine_fail(input, &state, flags), CLEANUP);
     }
   }

@@ -209,26 +209,26 @@ int gpeg_compile_string
           ++i;
           switch (c = string->data[ i ]) {
           case 'n':
-            vec_printf(state->assembly, "  char 0a\n");
+            vec_printf(state->assembly, "  char 0x0a\n");
             break;
           case 'r':
-            vec_printf(state->assembly, "  char 0d\n");
+            vec_printf(state->assembly, "  char 0x0d\n");
             break;
           case 't':
-            vec_printf(state->assembly, "  char 09\n");
+            vec_printf(state->assembly, "  char 0x09\n");
             break;
           case 'v':
-            vec_printf(state->assembly, "  char 0b\n");
+            vec_printf(state->assembly, "  char 0x0b\n");
             break;
           case 'x':
             if (i < string->size-2) {
               vec_printf(state->assembly,
-                "  char %-.*s\n", 2, &(string->data[ i + 1 ]));
+                "  char 0x%-.*s\n", 2, &(string->data[ i + 1 ]));
             }
             i += 2;
             break;
           default:
-            vec_printf(state->assembly, "  char %.2x\n", c);
+            vec_printf(state->assembly, "  char 0x%.2x\n", c);
           }
         } else {
           if (state->error) {
@@ -248,7 +248,7 @@ int gpeg_compile_string
             "  bitmask false 8 %.2x %.2x ff\n", c, c+32);
         } else {
           vec_printf(state->assembly,
-            "  char %.2x\n", c);
+            "  char 0x%.2x\n", c);
         }
       }
     }
@@ -373,7 +373,7 @@ int gpeg_compile_q_ft_pre
     CHECK(gpeg_node_run(node->children.list[ 0 ]));
     break;
   default:
-    if (state->flags & GPEGC_FLG_NOCOUNTER) {
+    if (state->flags & GPEGC_FLG_NOCOUNTER || from < 4) {
       for (unsigned i=0; i < from; i++) {
         CHECK(gpeg_node_run(node->children.list[ 0 ]));
       }
@@ -394,15 +394,16 @@ int gpeg_compile_q_ft_pre
     }
     break;
   }
-  if (state->flags & GPEGC_FLG_NOCOUNTER) {
-    if (until - from) {
+  unsigned remainder = until - from;
+  if (remainder) {
+    if (state->flags & GPEGC_FLG_NOCOUNTER || remainder < 3) {
       vec_printf(state->assembly,
         "  catch L%u\n"
         , label
       );
-      for (unsigned i=0; i < until - from; i++) {
+      for (unsigned i=0; i < remainder; i++) {
         CHECK(gpeg_node_run(node->children.list[ 0 ]));
-        if (i + 1 < until - from) {
+        if (i + 1 < remainder) {
           vec_printf(state->assembly,
             "  partialcommit __NEXT__\n"
           );
@@ -416,20 +417,20 @@ int gpeg_compile_q_ft_pre
         "L%u:\n"
         , label
       );
+      return GPEGE_ERR_NOFURTHERPROC;
+    } else {
+      vec_printf(state->assembly,
+        "  catch L%u\n"
+        "  counter %u %u\n"
+        "CTR%u:\n"
+        , label
+        , counter1
+        , until - from
+        , counter1
+      );
     }
-    return GPEGE_ERR_NOFURTHERPROC;
-  } else {
-    vec_printf(state->assembly,
-      "  catch L%u\n"
-      "  counter %u %u\n"
-      "CTR%u:\n"
-      , label
-      , counter1
-      , until - from
-      , counter1
-    );
-    return 0;
   }
+  return 0;
 }
 
 static
@@ -907,7 +908,7 @@ int gpeg_compile_ranges
       if (range[ 1 ]) {
         vec_printf(state->assembly,
           "  catch SET%u_%u\n"
-          "  range %.2x %.2x\n"
+          "  range 0x%.2x 0x%.2x\n"
           "  commit L%u\n"
           "SET%u_%u:\n"
           , label
@@ -940,7 +941,7 @@ int gpeg_compile_ranges
     range[ 1 ] = 255;
   }
   vec_printf(state->assembly,
-    "  range %.2x %.2x\n"
+    "  range 0x%.2x 0x%.2x\n"
     "L%u:\n"
     , range[ 0 ]
     , range[ 1 ]
@@ -983,10 +984,10 @@ int gpeg_compile_macro
     if (0 == strcmp((char*)(node->vec.data), "%s")) {
       vec_printf(state->assembly,
         "  catch MACRO%u_1\n"
-        "  char 20\n"
+        "  char 0x20\n"
         "  commit L%u\n"
         "MACRO%u_1:\n"
-        "  range 07 0d\n"
+        "  range 0x07 0x0d\n"
         "L%u:\n"
         , label
         , label
@@ -996,10 +997,10 @@ int gpeg_compile_macro
     } else if (0 == strcmp((char*)(node->vec.data), "%w")) {
       vec_printf(state->assembly,
         "  catch MACRO%u_1\n"
-        "  range 41 5a\n"
+        "  range 0x41 0x5a\n"
         "  commit L%u\n"
         "MACRO%u_1:\n"
-        "  range 61 7a\n"
+        "  range 0x61 0x7a\n"
         "L%u:\n"
         , label
         , label
@@ -1009,14 +1010,14 @@ int gpeg_compile_macro
     } else if (0 == strcmp((char*)(node->vec.data), "%a")) {
       vec_printf(state->assembly,
         "  catch MACRO%u_1\n"
-        "  range 41 5a\n"
+        "  range 0x41 0x5a\n"
         "  commit L%u\n"
         "MACRO%u_1:\n"
         "  catch MACRO%u_2\n"
-        "  range 61 7a\n"
+        "  range 0x61 0x7a\n"
         "  commit L%u\n"
         "MACRO%u_2:\n"
-        "  range 30 39\n"
+        "  range 0x30 0x39\n"
         "L%u:\n"
         , label
         , label
@@ -1028,19 +1029,19 @@ int gpeg_compile_macro
       );
     } else if (0 == strcmp((char*)(node->vec.data), "%n")) {
       vec_printf(state->assembly,
-        "  range 30 39\n"
+        "  range 0x30 0x39\n"
       );
     } else if (0 == strcmp((char*)(node->vec.data), "%p")) {
       vec_printf(state->assembly,
         "  catch MACRO%u_1\n"
-        "  range 20 7e\n"
+        "  range 0x20 0x7e\n"
         "  commit L%u\n"
         "MACRO%u_1:\n"
         "  catch MACRO%u_2\n"
-        "  char 0a\n"
+        "  char 0x0a\n"
         "  commit L%u\n"
         "MACRO%u_2:\n"
-        "  char 0c\n"
+        "  char 0x0c\n"
         "L%u:\n"
         , label
         , label
@@ -1052,7 +1053,7 @@ int gpeg_compile_macro
       );
     } else if (0 == strcmp((char*)(node->vec.data), "%n")) {
       vec_printf(state->assembly,
-        "  range 30 39\n"
+        "  range 0x30 0x39\n"
       );
     } else {
       if (state->error) {
@@ -1217,7 +1218,7 @@ int gpeg_compile_hex
   case GPEG_FNC_PRENODE:
     {
       vec_printf(state->assembly,
-        "  char %s\n"
+        "  char 0x%s\n"
         , (char*)(&(node->vec.data[ 2 ]))
       );
     }

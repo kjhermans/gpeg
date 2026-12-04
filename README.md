@@ -1,4 +1,7 @@
 # gpeg
+WARNING: As of version 0.7.1, both the binary format and the assembly
+specification are incompatible with previous versions.
+
 Generic PEG parser
 
 GPEG is a PEG engine, compiler- and tooling-suite based on the LPEG
