@@ -8,6 +8,8 @@ my $input = '';
 my $outputfile = '-';
 my $output;
 
+my $labelmapfile;
+
 my $callmapfile = undef;
 my %callmap;
 
@@ -34,6 +36,7 @@ Where options are:
 -i <path>  Specify assembly file input path (default '-' or stdin).
 -o <path>  Specify bytecode file output path (default '-' or stdout).
 -S <path>  Specify call symbol map file (by default not generated).
+-L <path>  Specify labelmap.
 ";
       exit 0;
     } elsif ($arg eq 'i') {
@@ -42,6 +45,8 @@ Where options are:
       $outputfile = shift @ARGV || die "No output file specified.";
     } elsif ($arg eq 'S') {
       $callmapfile = shift @ARGV || die "No call map file specified.";
+    } elsif ($arg eq 'L') {
+      $labelmapfile = shift @ARGV || die "No labelmap file specified.";
     } elsif ($arg eq '-opt-duplabel') {
       ##.. do nothing for now
     } else {
@@ -77,6 +82,14 @@ if ($callmapfile) {
   foreach my $key (sort keys(%callmap)) {
     my $offset = $callmap{$key};
     print FILE "$key: $offset\n";
+  }
+  close FILE;
+}
+
+if ($labelmapfile) {
+  open FILE, "> $labelmapfile" || warn "Could not open '$labelmapfile'.";
+  foreach my $key (sort keys(%labels)) {
+    print FILE "$key:$labels{$key}\n";
   }
   close FILE;
 }
