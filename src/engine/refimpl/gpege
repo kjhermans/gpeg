@@ -7,10 +7,16 @@ my $inputfile = '-';
 my $input;
 my $bytecodefile;
 my $bytecode;
+my $labelmapfile;
+my %labelmap;
+my %inverselabelmap;
 my $maxinstrcnt = 2 ** 24;
 my %opcodes;
 my $fails = 0;
 my %inputs;
+my %dbginputoff;
+my %dbginstroff;
+my %dbginstrcnt;
 my @opcodestr = (
   'end', 'rng', 'lim', 'cll', 'ret', 'ctc', 'com', 'bcm',
   'pcm', 'fai', 'fa2', 'var', 'ocp', 'ccp', 'ctr', 'cjp',
@@ -21,17 +27,64 @@ while (scalar(@ARGV)) {
   if ($arg =~ s/^-//) {
     if ($arg eq 'h' || $arg eq '?') {
       print "Usage: $0 [options]
+
 Where options are:
+
 -i <path>  Specify assembly file input path (default '-' or stdin).
 -c <path>  Specify bytecode file output path.
+-v         Verbose (superfluous here; only for compatibility).
+-L <path>  Labelmap path.
+
+--dbg-input-off <n> or <n-m>.
+--dbg-instr-off <n> or <n-m>.
+--dbg-instr-cnt <n> or <n-m>.
+
 ";
       exit 0;
     } elsif ($arg eq 'i') {
       $inputfile = shift @ARGV || die "No input file specified.";
     } elsif ($arg eq 'c') {
       $bytecodefile = shift @ARGV || die "No output file specified.";
+    } elsif ($arg eq 'L') {
+      $labelmapfile = shift @ARGV || die "No labelmap file specified.";
     } elsif ($arg eq 'v') {
       ##.. verbose mode, ignore
+    } elsif ($arg eq '-dbg-input-off') {
+      my $n = shift @ARGV;
+      if ($n =~ /^[0-9]+$/) {
+        $dbginputoff{ $n } = 1;
+      } elsif ($n =~ /^([0-9]+)-([0-9]+)$/) {
+        my ($from, $until) = ($1, $2);
+        for (my $i=$from; $i <= $until; $i++) {
+          $dbginputoff{ $i } = 1;
+        }
+      } else {
+        die "--dbg-input-off needs <n> or <n-m>";
+      }
+    } elsif ($arg eq '-dbg-instr-off') {
+      my $n = shift @ARGV;
+      if ($n =~ /^[0-9]+$/) {
+        $dbginstroff{ $n } = 1;
+      } elsif ($n =~ /^([0-9]+)-([0-9]+)$/) {
+        my ($from, $until) = ($1, $2);
+        for (my $i=$from; $i <= $until; $i++) {
+          $dbginstroff{ $i } = 1;
+        }
+      } else {
+        die "--dbg-instr-off needs <n> or <n-m>";
+      }
+    } elsif ($arg eq '-dbg-instr-cnt') {
+      my $n = shift @ARGV;
+      if ($n =~ /^[0-9]+$/) {
+        $dbginstrcnt{ $n } = 1;
+      } elsif ($n =~ /^([0-9]+)-([0-9]+)$/) {
+        my ($from, $until) = ($1, $2);
+        for (my $i=$from; $i <= $until; $i++) {
+          $dbginstrcnt{ $i } = 1;
+        }
+      } else {
+        die "--dbg-instr-cnt needs <n> or <n-m>";
+      }
     } else {
       die "Unrecognized option -$arg.";
     }
@@ -44,6 +97,16 @@ if ($inputfile eq '-') {
   $input = `cat $inputfile` || die "Could not absorb input file '$inputfile'";
 }
 
+if ($labelmapfile) {
+  my $labelmaptext = `cat $labelmapfile`;
+  my @labels = split(/\n/, $labelmaptext);
+  foreach my $label (@labels) {
+    my ($key, $value) = split(/:/, $label);
+    $labelmap{$key} = $value;
+    $inverselabelmap{$value} = $key;
+  }
+}
+
 die "Could not load bytecode" if (!defined($bytecodefile)
     || !defined($bytecode = absorb_binary($bytecodefile)));
 
@@ -51,7 +114,8 @@ my ($success, $endcode, $instrcnt) = run($bytecode, $input);
 print STDERR "Success: $success, encode $endcode, instrcnt $instrcnt\n";
 print STDERR "FAIL: $fails\n";
 foreach my $opcode (sort { $a <=> $b } keys(%opcodes)) {
-  print "Opcode $opcode; " . $opcodestr[ $opcode ] . " : $opcodes{$opcode}\n";
+  print STDERR
+    "Opcode $opcode; " . $opcodestr[ $opcode ] . " : $opcodes{$opcode}\n";
 }
 foreach my $inputptr (sort { $a <=> $b } keys(%inputs)) {
   if ($inputs{$inputptr} > ($instrcnt / 100)) { ## 1% of instr at one char
@@ -97,6 +161,15 @@ sub run
         , input_fragment($input, $inputptr)
         , scalar(@{$stack})
       );
+    if ($dbginstroff{ $instrptr }
+        || $dbginstrcnt{ $instrcnt }
+        || $dbginputoff{ $inputptr })
+    {
+      for (my $i=0; $i < scalar(@{$stack}); $i++) {
+        my $elt = $stack->[ $i ];
+        print STDERR "$i: " . encode_json($elt) . "\n";
+      }
+    }
     ++$instrcnt;
 
     if ($opcode == 0) { ## END
@@ -168,6 +241,10 @@ sub run
         countercount => scalar(@{$counters}),
       };
       $instrptr = get_offset($bytecode, $instrptr);
+      my $rulename = $inverselabelmap{$instrptr / 4};
+      if ($rulename) {
+        $stack->[-1]{rulename} = $rulename;
+      }
 
     } elsif ($opcode == 4) { ## RET
       my $elt = pop_stack($stack, $actions, $counters);
@@ -353,6 +430,17 @@ sub absorb_binary
     $result .= $buf;
   }
   return $result;
+}
+
+sub encode_json
+{
+  my $hash = shift;
+  my $str = '{';
+  foreach my $key (sort keys(%{$hash})) {
+    $str .= "$key=$hash->{$key},";
+  }
+  $str =~ s/,$//;
+  return $str . '}';
 }
 
 1;
