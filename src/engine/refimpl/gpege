@@ -8,6 +8,9 @@ my $input;
 my $bytecodefile;
 my $bytecode;
 my $maxinstrcnt = 2 ** 24;
+my %opcodes;
+my $fails = 0;
+my %inputs;
 my @opcodestr = (
   'end', 'rng', 'lim', 'cll', 'ret', 'ctc', 'com', 'bcm',
   'pcm', 'fai', 'fa2', 'var', 'ocp', 'ccp', 'ctr', 'cjp',
@@ -44,7 +47,18 @@ if ($inputfile eq '-') {
 die "Could not load bytecode" if (!defined($bytecodefile)
     || !defined($bytecode = absorb_binary($bytecodefile)));
 
-run($bytecode, $input);
+my ($success, $endcode, $instrcnt) = run($bytecode, $input);
+print STDERR "Success: $success, encode $endcode, instrcnt $instrcnt\n";
+print STDERR "FAIL: $fails\n";
+foreach my $opcode (sort { $a <=> $b } keys(%opcodes)) {
+  print "Opcode $opcode; " . $opcodestr[ $opcode ] . " : $opcodes{$opcode}\n";
+}
+foreach my $inputptr (sort { $a <=> $b } keys(%inputs)) {
+  if ($inputs{$inputptr} > ($instrcnt / 100)) { ## 1% of instr at one char
+    print STDERR "Lingering >= 1% at input pos $inputptr: $inputs{$inputptr}\n";
+  }
+}
+print STDERR "\n";
 
 exit 0;
 
@@ -71,6 +85,8 @@ sub run
       die "Engine error: instruction offset outside bytecode.";
     }
     my $opcode = ord(substr($bytecode, $instrptr, 1)) >> 4;
+    $opcodes{$opcode}++;
+    $inputs{$inputptr}++;
     print STDERR
       sprintf(
         "%.8d: %.8d: %s: %.8d: %s: #s=%d\n"
@@ -90,7 +106,7 @@ sub run
          ord(substr($bytecode, $instrptr + 3, 1))
       );
       $ended = 1;
-      return (1, $endcode);
+      return (1, $endcode, $instrcnt);
 
     } elsif ($opcode == 1) { ## RANGE
       my ($truerange, $nbits, $mask, $from, $until) = (
@@ -254,6 +270,7 @@ CTRFOUND: ;
 
     }
     if ($failed) {
+      ++$fails;
       ($instrptr, $inputptr) = fail_stack($stack, $actions, $counters);
       $failed = !scalar(@{$stack});
     }
