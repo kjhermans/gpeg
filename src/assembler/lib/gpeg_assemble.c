@@ -75,7 +75,9 @@ int gpeg_asm_label
       }
       if (state->labelmap) {
         vec_printf(state->labelmap,
-          "%s:%u\n", (char*)(node->children.list[ 0 ]->vec.data), state->offset
+          "%s:%u\n",
+          (char*)(node->children.list[ 0 ]->vec.data),
+          (state->offset / GPEG_INSTR_SIZE)
         );
       }
     }
