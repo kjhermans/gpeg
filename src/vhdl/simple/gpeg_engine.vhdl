@@ -297,6 +297,7 @@ begin
     v_until := unsigned(v_instr(7 downto 0));
     if (s_input_off >= s_input_len) then            -- overflow never matches
       s_state <= STATE_FAIL;
+      handle_state_fail;
     elsif (v_from = 0 and v_until = 255) then       -- 'any' always matches
       s_input_off <= s_input_off + 1;
       set_instr_off(s_instr_off + 1);
