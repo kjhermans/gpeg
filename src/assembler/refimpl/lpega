@@ -37,10 +37,13 @@ while (length($input)) {
   if ($input =~ s/^end(\s+([0-9]+))?//) {
     push @tokens, { type => 'end' };
     $offset += 4;
-  } elsif ($input =~ s/^char\s+([0-9a-fA-F]{2})//) {
+  } elsif ($input =~ s/^any//) {
+    push @tokens, { type => 'set', from => 0, until => 255 };
+    $offset += 36;
+  } elsif ($input =~ s/^char\s+0x([0-9a-fA-F]{2})//) {
     push @tokens, { type => 'char', char => hex($1) };
     $offset += 4;
-  } elsif ($input =~ s/^range\s+([0-9a-fA-F]{2})\s+([0-9a-fA-F]{2})//) {
+  } elsif ($input =~ s/^range\s+0x([0-9a-fA-F]{2})\s+0x([0-9a-fA-F]{2})//) {
     push @tokens, { type => 'set', from => hex($1), until => hex($2) };
     $offset += 36;
   } elsif ($input =~ s/^bitmask\s+//) {
@@ -111,7 +114,7 @@ while (length($input)) {
   } elsif ($input =~ s/^([0-9a-zA-Z_-]+)\s*://) {
     $labels{$1} = $offset;
   } else {
-    die "Unknown token at '$input'";
+    die "Unknown token at '" . substr($input, 0, 32) . "'";
   }
 }
 
@@ -145,14 +148,13 @@ sub pack_sig_low_32
 #    $neg = 1;
 #    $n = -$n;
 #  }
-  my $res = pack('V', $n);
+  my $res = pack('l', $n);
 #  print STDERR sprintf("$n -> %.2x %.2x %.2x %.2x.\n"
 #    , ord(substr($res, 0, 1))
 #    , ord(substr($res, 1, 1))
 #    , ord(substr($res, 2, 1))
 #    , ord(substr($res, 3, 1))
 #  );
-
   return $res;
 }
 

@@ -161,25 +161,32 @@ sub disassemble
 sub get_reloff
 {
   my $str = shift;
-  my @bytes = (
-    ord(substr($str, 0, 1)),
-    ord(substr($str, 1, 1)),
-    ord(substr($str, 2, 1)),
-    ord(substr($str, 3, 1)),
-  );
-  my $neg = 0;
-  if ($bytes[ 3 ] & 0x80) {
-    $neg = 1;
-  }
-  my $n = (
-    $bytes[ 0 ] |
-    ($bytes[ 1 ] << 8) |
-    ($bytes[ 2 ] << 16) |
-    (($bytes[ 3 ] & 0x7f) << 24)
-  );
-  if ($neg) {
-    $n = -$n;
-  }
+#  my @bytes = (
+#    ord(substr($str, 0, 1)),
+#    ord(substr($str, 1, 1)),
+#    ord(substr($str, 2, 1)),
+#    ord(substr($str, 3, 1)),
+#  );
+#  my $neg = 0;
+#  if ($bytes[ 3 ] & 0x80) {
+#    $neg = 1;
+#  }
+#  my $n = (
+#    $bytes[ 0 ] |
+#    ($bytes[ 1 ] << 8) |
+#    ($bytes[ 2 ] << 16) |
+#    (($bytes[ 3 ] & 0x7f) << 24)
+#  );
+#  if ($neg) {
+#    $n = -$n;
+#  }
+#  return $n;
+  my $n = unpack('l', substr($str, 0, 4));
+#  print STDERR
+#    sprintf("%.2x", ord(substr($str, 0, 1))) . ", " .
+#    sprintf("%.2x", ord(substr($str, 0, 2))) . ", " .
+#    sprintf("%.2x", ord(substr($str, 0, 3))) . ", " .
+#    sprintf("%.2x", ord(substr($str, 0, 4))) . " -> $n\n";
   return $n;
 }
 
