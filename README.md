@@ -14,12 +14,14 @@ largely taken over. To wit:
 
 - Gpeg exists both as a set of executables, as well as a set of libraries.
 - In line with the general idea of compiler suites, an assembler,
-  disassembler and debugger have been added.
+  disassembler and debugger have been added. 'Gpeg compiles itself'.
 - The instruction set has been severely reduced, removing all the
   optimizing instructions.
 - There is an ambition to use this tool for full binary parsing,
   including TLV's (such as IKE, X.509, etc). This will require a
   different approach to PEG as a whole.
+- There exists, in its infancy, a programmable logic version (in VHDL)
+  of the engine.
 
 Create a simple gpeg procedure and code example:
 
