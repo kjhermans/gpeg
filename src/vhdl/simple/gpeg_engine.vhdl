@@ -57,7 +57,7 @@ entity gpeg_engine is
     i_instr_rd         : in  std_logic;
     o_instr_rs         : out std_logic;
     i_instr_data       : in  std_logic_vector(127 downto 0);
-    
+
     -- Input memory (8‑bit, byte‑addressed) ------------------------------------
     o_input_adr        : out std_logic_vector(INPUT_ADDR_W-1 downto 0);
     o_input_rq         : out std_logic;
@@ -85,10 +85,12 @@ architecture rtl of gpeg_engine is
   constant OPCODE_CONDJUMP        : unsigned(3 downto 0) := b"1111";
 
   constant ERR_NONE               : unsigned(3 downto 0) := x"0";
-  constant ERR_OVERFLOW           : unsigned(3 downto 0) := x"2";
-  constant ERR_NOMATCH            : unsigned(3 downto 0) := x"5";
-  constant ERR_BYTECODE           : unsigned(3 downto 0) := x"6";
-  constant ERR_NINSTR             : unsigned(3 downto 0) := x"7";
+  constant ERR_OVERFLOW           : unsigned(3 downto 0) := x"1";
+  constant ERR_NOMATCH            : unsigned(3 downto 0) := x"2";
+  constant ERR_BYTECODE           : unsigned(3 downto 0) := x"3";
+  constant ERR_NINSTR             : unsigned(3 downto 0) := x"4";
+  constant ERR_STATE              : unsigned(3 downto 0) := x"5";
+  constant ERR_OPCODE             : unsigned(3 downto 0) := x"6";
 
   type state_t is (
     STATE_IDLE,
@@ -544,6 +546,9 @@ begin
   is
   begin
     report "opcode unknown" severity note;
+    o_done <= '1';
+    o_err <= '1';
+    o_errcode <= std_logic_vector(ERR_OPCODE);
     do_reset;
   end procedure;
 
@@ -677,6 +682,9 @@ begin
   procedure handle_state_unknown
   is
   begin
+    o_done <= '1';
+    o_err <= '1';
+    o_errcode <= std_logic_vector(ERR_STATE);
     do_reset;
   end procedure;
 
