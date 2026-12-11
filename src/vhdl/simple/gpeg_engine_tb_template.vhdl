@@ -131,7 +131,7 @@ begin
         else
           o_input_data(39 downto 32) <= b"00000000";
         end if;
-        if v_input_index + 4< o_input_len then
+        if v_input_index + 4 < o_input_len then
           o_input_data(31 downto 24) <= inp_mem(to_integer(v_input_index + 4));
         else
           o_input_data(31 downto 24) <= b"00000000";
