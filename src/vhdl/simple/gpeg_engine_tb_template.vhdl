@@ -116,37 +116,37 @@ begin
         else
           o_input_data(63 downto 56) <= b"00000000";
         end if;
-        if v_input_index < o_input_len then
+        if v_input_index + 1 < o_input_len then
           o_input_data(55 downto 48) <= inp_mem(to_integer(v_input_index + 1));
         else
           o_input_data(55 downto 48) <= b"00000000";
         end if;
-        if v_input_index < o_input_len then
+        if v_input_index + 2 < o_input_len then
           o_input_data(47 downto 40) <= inp_mem(to_integer(v_input_index + 2));
         else
           o_input_data(47 downto 40) <= b"00000000";
         end if;
-        if v_input_index < o_input_len then
+        if v_input_index + 3 < o_input_len then
           o_input_data(39 downto 32) <= inp_mem(to_integer(v_input_index + 3));
         else
           o_input_data(39 downto 32) <= b"00000000";
         end if;
-        if v_input_index < o_input_len then
+        if v_input_index + 4< o_input_len then
           o_input_data(31 downto 24) <= inp_mem(to_integer(v_input_index + 4));
         else
           o_input_data(31 downto 24) <= b"00000000";
         end if;
-        if v_input_index + 1 < o_input_len then
+        if v_input_index + 5 < o_input_len then
           o_input_data(23 downto 16) <= inp_mem(to_integer(v_input_index + 5));
         else
           o_input_data(23 downto 16) <= b"00000000";
         end if;
-        if v_input_index + 2 < o_input_len then
+        if v_input_index + 6 < o_input_len then
           o_input_data(15 downto 8) <= inp_mem(to_integer(v_input_index + 6));
         else
           o_input_data(15 downto 8) <= b"00000000";
         end if;
-        if v_input_index + 3 < o_input_len then
+        if v_input_index + 7 < o_input_len then
           o_input_data(7 downto 0) <= inp_mem(to_integer(v_input_index + 7));
         else
           o_input_data(7 downto 0) <= b"00000000";
