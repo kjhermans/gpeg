@@ -5,8 +5,8 @@ TESTDIR=.
 rm -f gpeg_engine_tb.vhdl bytecode.vhdl input.vhdl json.asm json.byc test.log
 ./gpegc -i json.gpeg --opt-noctr -o json.asm
 ./gpega -i json.asm -o json.byc
-./gpege -v -c json.byc -i J3.2.sdo > $TESTDIR/test.log 2>&1
-./gpege -v -c json.byc -i J2.0.sdo >> $TESTDIR/test.log 2>&1
+./gpege -v -c json.byc -i data0.json > $TESTDIR/test.log 2>&1
+./gpege -v -c json.byc -i data1.json >> $TESTDIR/test.log 2>&1
 
 ./embed_vhdl.pl ./json.byc 4 s_bytecode > ./bytecode.vhdl
 ./embed_vhdl.pl ./data0.json 1 s_input > ./input.vhdl
