@@ -231,6 +231,7 @@ begin
   is
     variable v_stack_elt : stack_elt_t;
   begin
+    report "FAIL";
     if (s_stack_ptr = 0) then
       o_err <= '1';
       o_errcode <= std_logic_vector(ERR_NOMATCH);
