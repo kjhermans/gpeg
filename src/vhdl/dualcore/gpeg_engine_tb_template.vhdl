@@ -70,7 +70,8 @@ architecture sim of gpeg_engine_tb is
 
   type input_t is array (0 to 262143) of std_logic_vector(7 downto 0);
   signal s_input : input_t := (others => (others => '0'));
-  signal s_input_len : unsigned(31 downto 0);
+  signal s_input_len_0 : unsigned(31 downto 0);
+  signal s_input_len_1 : unsigned(31 downto 0);
 
 begin
 
@@ -200,42 +201,42 @@ begin
     if rising_edge(o_clk) then
       if i_input_rq_0 = '1' then
         v_input_index := unsigned(i_input_adr_0(19 downto 0));
-        if v_input_index < s_input_len then
+        if v_input_index < s_input_len_0 then
           o_input_data_0(63 downto 56) <= s_input(to_integer(v_input_index));
         else
           o_input_data_0(63 downto 56) <= b"00000000";
         end if;
-        if v_input_index + 1 < s_input_len then
+        if v_input_index + 1 < s_input_len_0 then
           o_input_data_0(55 downto 48) <= s_input(to_integer(v_input_index + 1));
         else
           o_input_data_0(55 downto 48) <= b"00000000";
         end if;
-        if v_input_index + 2 < s_input_len then
+        if v_input_index + 2 < s_input_len_0 then
           o_input_data_0(47 downto 40) <= s_input(to_integer(v_input_index + 2));
         else
           o_input_data_0(47 downto 40) <= b"00000000";
         end if;
-        if v_input_index + 3 < s_input_len then
+        if v_input_index + 3 < s_input_len_0 then
           o_input_data_0(39 downto 32) <= s_input(to_integer(v_input_index + 3));
         else
           o_input_data_0(39 downto 32) <= b"00000000";
         end if;
-        if v_input_index + 4 < s_input_len then
+        if v_input_index + 4 < s_input_len_0 then
           o_input_data_0(31 downto 24) <= s_input(to_integer(v_input_index + 4));
         else
           o_input_data_0(31 downto 24) <= b"00000000";
         end if;
-        if v_input_index + 5 < s_input_len then
+        if v_input_index + 5 < s_input_len_0 then
           o_input_data_0(23 downto 16) <= s_input(to_integer(v_input_index + 5));
         else
           o_input_data_0(23 downto 16) <= b"00000000";
         end if;
-        if v_input_index + 6 < s_input_len then
+        if v_input_index + 6 < s_input_len_0 then
           o_input_data_0(15 downto 8) <= s_input(to_integer(v_input_index + 6));
         else
           o_input_data_0(15 downto 8) <= b"00000000";
         end if;
-        if v_input_index + 7 < s_input_len then
+        if v_input_index + 7 < s_input_len_0 then
           o_input_data_0(7 downto 0) <= s_input(to_integer(v_input_index + 7));
         else
           o_input_data_0(7 downto 0) <= b"00000000";
@@ -243,43 +244,43 @@ begin
         o_input_rd_0 <= '1';
       elsif i_input_rq_1 = '1' then
         v_input_index := unsigned(i_input_adr_1(19 downto 0));
-        if v_input_index < s_input_len then
-          o_input_data_1(63 downto 56) <= s_input(to_integer(v_input_index));
+        if v_input_index < s_input_len_1 then
+          o_input_data_1(63 downto 56) <= s_input(to_integer(v_input_index + 65536));
         else
           o_input_data_1(63 downto 56) <= b"00000000";
         end if;
-        if v_input_index + 1 < s_input_len then
-          o_input_data_1(55 downto 48) <= s_input(to_integer(v_input_index + 1));
+        if v_input_index + 1 < s_input_len_1 then
+          o_input_data_1(55 downto 48) <= s_input(to_integer(v_input_index + 65537));
         else
           o_input_data_1(55 downto 48) <= b"00000000";
         end if;
-        if v_input_index + 2 < s_input_len then
-          o_input_data_1(47 downto 40) <= s_input(to_integer(v_input_index + 2));
+        if v_input_index + 2 < s_input_len_1 then
+          o_input_data_1(47 downto 40) <= s_input(to_integer(v_input_index + 65538));
         else
           o_input_data_1(47 downto 40) <= b"00000000";
         end if;
-        if v_input_index + 3 < s_input_len then
-          o_input_data_1(39 downto 32) <= s_input(to_integer(v_input_index + 3));
+        if v_input_index + 3 < s_input_len_1 then
+          o_input_data_1(39 downto 32) <= s_input(to_integer(v_input_index + 65539));
         else
           o_input_data_1(39 downto 32) <= b"00000000";
         end if;
-        if v_input_index + 4 < s_input_len then
-          o_input_data_1(31 downto 24) <= s_input(to_integer(v_input_index + 4));
+        if v_input_index + 4 < s_input_len_1 then
+          o_input_data_1(31 downto 24) <= s_input(to_integer(v_input_index + 65540));
         else
           o_input_data_1(31 downto 24) <= b"00000000";
         end if;
-        if v_input_index + 5 < s_input_len then
-          o_input_data_1(23 downto 16) <= s_input(to_integer(v_input_index + 5));
+        if v_input_index + 5 < s_input_len_1 then
+          o_input_data_1(23 downto 16) <= s_input(to_integer(v_input_index + 65541));
         else
           o_input_data_1(23 downto 16) <= b"00000000";
         end if;
-        if v_input_index + 6 < s_input_len then
-          o_input_data_1(15 downto 8) <= s_input(to_integer(v_input_index + 6));
+        if v_input_index + 6 < s_input_len_1 then
+          o_input_data_1(15 downto 8) <= s_input(to_integer(v_input_index + 65542));
         else
           o_input_data_1(15 downto 8) <= b"00000000";
         end if;
-        if v_input_index + 7 < s_input_len then
-          o_input_data_1(7 downto 0) <= s_input(to_integer(v_input_index + 7));
+        if v_input_index + 7 < s_input_len_1 then
+          o_input_data_1(7 downto 0) <= s_input(to_integer(v_input_index + 65543));
         else
           o_input_data_1(7 downto 0) <= b"00000000";
         end if;
@@ -301,7 +302,7 @@ begin
     procedure run_engine is
     begin
 
-      o_input_len_0 <= s_input_len(19 downto 0);
+      o_input_len_0 <= s_input_len_0(19 downto 0);
       o_instr_len_0 <= s_bytecode_len(19 downto 0);
       o_input_blk_0 <= X"0";
       o_start_0 <= '1';
@@ -309,7 +310,7 @@ begin
       o_start_0 <= '0';
       wait for CLK_PERIOD;
 
-      o_input_len_1 <= s_input_len(19 downto 0);
+      o_input_len_1 <= s_input_len_1(19 downto 0);
       o_instr_len_1 <= s_bytecode_len(19 downto 0);
       o_input_blk_1 <= X"1";
       o_start_1 <= '1';
@@ -317,7 +318,7 @@ begin
       o_start_1 <= '0';
       wait for CLK_PERIOD;
 
-      wait until (i_done_0 = '1' and i_done_1 = '1') for 40000 ns;
+      wait until (i_done_0 = '1' and i_done_1 = '1') for 1000000 ns;
     end procedure;
   begin
 
