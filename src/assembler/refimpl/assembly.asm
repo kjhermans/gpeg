@@ -1,7 +1,11 @@
 -- GPEG compiler, release 0.7.1
 
+call __main
+end 0
+
+__main:
   call TOP
-  end 0
+  ret
 
 TOP:
   opencapture 1

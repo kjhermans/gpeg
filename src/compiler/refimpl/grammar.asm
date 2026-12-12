@@ -1,7 +1,11 @@
 -- GPEG compiler, release 0.7.1
 
+call __main
+end 0
+
+__main:
   call GRAMMAR
-  end 0
+  ret
 
 GRAMMAR:
   opencapture 1
