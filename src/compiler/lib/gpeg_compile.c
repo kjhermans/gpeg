@@ -54,6 +54,7 @@ struct compilestate
   const char*   rulename;
   unsigned      rulecapture;
   str2int_map_t variables;
+  gpege_node_t* dot_is;
 };
 
 static
@@ -67,15 +68,16 @@ int gpeg_compile_rule
   switch (phase) {
   case GPEG_FNC_PRENODE:
     rulename = (char*)(node->children.list[ 0 ]->vec.data);
-    if (!(state->firstrule)) {
+    if (!(state->firstrule)
+        && strcmp(rulename, "__prefix")
+        && strcmp(rulename, "__dot_is"))
+    {
       state->firstrule = 1;
       vec_printf(state->assembly,
-        "-- GPEG compiler, release %-.*s\n"
+        "__main:\n"
         "  call %s\n"
-        "  end 0\n"
+        "  ret\n"
         "\n"
-        , release_len
-        , release
         , rulename
       );
     }
@@ -92,7 +94,9 @@ int gpeg_compile_rule
     if (state->prefixset) {
       vec_printf(state->assembly, "  call __prefix\n");
     }
-    if (0 == strcmp(rulename, "__prefix")) {
+    if (0 == strcmp(rulename, "__dot_is")) {
+      state->dot_is = node->children.list[ 2 ];
+    } else if (0 == strcmp(rulename, "__prefix")) {
       state->prefixset = 1;
     } else if (state->flags & GPEGC_FLG_AUTOCAPTURE) {
       unsigned capture = ++(state->capture);
@@ -787,9 +791,15 @@ int gpeg_compile_any
   (void)vec;
 
   if (phase == GPEG_FNC_PRENODE) {
-    vec_printf(state->assembly,
-      "  any\n"
-    );
+    if (state->dot_is) {
+      vec_printf(state->assembly,
+        "  call __dot_is\n"
+      );
+    } else {
+      vec_printf(state->assembly,
+        "  any\n"
+      );
+    }
   }
   return 0;
 }
@@ -1442,6 +1452,16 @@ int gpeg_compile
   gpeg_node_callback(tree, SLOT_ANNOTATION, gpeg_compile_annotation, &state);
   gpeg_node_callback(tree, SLOT_BITMASK, gpeg_compile_bitmask, &state);
   gpeg_node_callback(tree, SLOT_LIMITEDCALL, gpeg_compile_lim, &state);
+
+  vec_printf(assembly,
+    "-- GPEG compiler, release %-.*s\n"
+    "call __main\n"
+    "end 0\n"
+    "\n"
+    , release_len
+    , release
+  );
+
   CHECK(gpeg_node_run(tree));
 
   RETURN_OK;
