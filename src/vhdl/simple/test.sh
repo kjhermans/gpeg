@@ -7,15 +7,17 @@ IDENT=$1
 GPEG=$2
 INPUT=$3
 
+BGPEG=`basename $GPEG`
+
 TESTDIR=/tmp/gpeg_vhdl_test_$IDENT
 rm -rf $TESTDIR
 mkdir -p $TESTDIR
 
-./gpegc --opt-noctr -N -i $GPEG > $TESTDIR/$GPEG.asm
-./gpega --opt-duplabel -i $TESTDIR/$GPEG.asm > $TESTDIR/$GPEG.byc
-./gpege -c $TESTDIR/$GPEG.byc -i $INPUT -v > $TESTDIR/test.log 2>&1
+./gpegc --opt-noctr -N -i $GPEG > $TESTDIR/$BGPEG.asm
+./gpega --opt-duplabel -i $TESTDIR/$BGPEG.asm > $TESTDIR/$BGPEG.byc
+./gpege -c $TESTDIR/$BGPEG.byc -i $INPUT -v > $TESTDIR/test.log 2>&1
 
-cat $TESTDIR/$GPEG.byc | perl -e 'my $c=0; while (1) { my $buf=""; sysread(STDIN, $buf, 4); last if (length($buf) != 4); my $hex = join "", map { sprintf("%02X", ord($_)) } split(//, $buf); print "    bcode_mem($c) <= x\"$hex\";\n"; $c++; } print "    o_instr_len <= to_unsigned(".($c).", 20);\n";' > $TESTDIR/bytecode.vhdl
+cat $TESTDIR/$BGPEG.byc | perl -e 'my $c=0; while (1) { my $buf=""; sysread(STDIN, $buf, 4); last if (length($buf) != 4); my $hex = join "", map { sprintf("%02X", ord($_)) } split(//, $buf); print "    bcode_mem($c) <= x\"$hex\";\n"; $c++; } print "    o_instr_len <= to_unsigned(".($c).", 20);\n";' > $TESTDIR/bytecode.vhdl
 
 cat $INPUT | perl -e 'my $c=0; while (1) { my $buf=""; sysread(STDIN, $buf, 1); last if (!length($buf)); my $hex = sprintf("%.2x", ord($buf)); print "    inp_mem($c) <= x\"$hex\";\n"; ++$c; } print "    o_input_len <= to_unsigned($c, 20);\n";' > $TESTDIR/input.vhdl
 
