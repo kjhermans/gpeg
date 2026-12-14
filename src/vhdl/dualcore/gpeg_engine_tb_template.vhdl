@@ -199,7 +199,7 @@ begin
     variable v_input_index : unsigned(19 downto 0);
   begin
     if rising_edge(o_clk) then
-      if i_input_rq_0 = '1' then
+      if i_input_rq_0 = '1' and i_input_rq_1 /= '1' then
         v_input_index := unsigned(i_input_adr_0(19 downto 0));
         if v_input_index < s_input_len_0 then
           o_input_data_0(63 downto 56) <= s_input(to_integer(v_input_index));
@@ -242,7 +242,7 @@ begin
           o_input_data_0(7 downto 0) <= b"00000000";
         end if;
         o_input_rd_0 <= '1';
-      elsif i_input_rq_1 = '1' then
+      elsif i_input_rq_0 /= '1' and i_input_rq_1 = '1' then
         v_input_index := unsigned(i_input_adr_1(19 downto 0));
         if v_input_index < s_input_len_1 then
           o_input_data_1(63 downto 56) <= s_input(to_integer(v_input_index + 65536));
