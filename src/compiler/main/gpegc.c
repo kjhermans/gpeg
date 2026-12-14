@@ -138,6 +138,7 @@ int main
       fprintf(stderr, "Compilation error.\n");
       if (error.data) {
         fprintf(stderr, "%s", error.data);
+        free(error.data);
       }
       return ~0;
     }
@@ -145,8 +146,13 @@ int main
       fprintf(stderr, "Assmbly error.\n");
       if (error.data) {
         fprintf(stderr, "%s", error.data);
+        free(error.data);
       }
       return ~0;
+    }
+    if (error.data) {
+      fprintf(stderr, "There were warnings:\n%s", error.data);
+      free(error.data);
     }
     if (labelmapfile) {
       fwrite(labelmap.data, 1, labelmap.size, labelmapfile);
@@ -157,8 +163,12 @@ int main
       fprintf(stderr, "Compilation error.\n");
       if (error.data) {
         fprintf(stderr, "%s", error.data);
+        free(error.data);
       }
       return ~0;
+    } else if (error.data) {
+      fprintf(stderr, "There were warnings:\n%s", error.data);
+      free(error.data);
     }
   }
   if (0 != strcmp(outputfile, "-")) {

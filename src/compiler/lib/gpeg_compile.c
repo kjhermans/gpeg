@@ -68,6 +68,16 @@ int gpeg_compile_rule
   switch (phase) {
   case GPEG_FNC_PRENODE:
     rulename = (char*)(node->children.list[ 0 ]->vec.data);
+    if (0 == strncmp(rulename, "__", 2)
+        && strcmp(rulename, "__prefix")
+        && strcmp(rulename, "__dot_is"))
+    {
+      vec_printf(state->error,
+        "Warning: using 2-underscore-prefixed rulenames may clash "
+        "with the compiler's own internal namespace ('%s').\n"
+        , rulename
+      );
+    }
     if (!(state->firstrule)
         && strcmp(rulename, "__prefix")
         && strcmp(rulename, "__dot_is"))
@@ -145,7 +155,7 @@ int gpeg_compile_expr
         labels = (unsigned*)(vec->data);
         if (i + 1 < node->children.count) {
           vec_printf(state->assembly,
-            "  catch L%u\n"
+            "  catch __L%u\n"
             , labels[ (vec->size / sizeof(unsigned)) - 1 ]);
         }
       }
@@ -154,8 +164,8 @@ int gpeg_compile_expr
       labels = (unsigned*)(vec->data);
       if (i + 1 < node->children.count) {
         vec_printf(state->assembly,
-          "  commit L%u\n"
-          "L%u:\n"
+          "  commit __L%u\n"
+          "__L%u:\n"
           , labels[ 0 ]
           , labels[ (vec->size / sizeof(unsigned)) - 1 ]
         );
@@ -164,7 +174,7 @@ int gpeg_compile_expr
     case GPEG_FNC_POSTNODE:
       labels = (unsigned*)(vec->data);
       vec_printf(state->assembly,
-        "L%u:\n"
+        "__L%u:\n"
         , labels[ 0 ]
       );
       break;
@@ -267,7 +277,7 @@ void gpeg_compile_q_01_pre
   unsigned label = (state->label)++;
   vec_append(vec, &label, sizeof(label));
   vec_printf(state->assembly,
-    "  catch L%u\n"
+    "  catch __L%u\n"
     , label
   );
 }
@@ -279,7 +289,7 @@ void gpeg_compile_q_01_post
   unsigned* label = (unsigned*)(vec->data);
   vec_printf(state->assembly,
     "  commit __NEXT__\n"
-    "L%u:\n"
+    "__L%u:\n"
     , *label
   );
 }
@@ -291,8 +301,8 @@ void gpeg_compile_q_0p_pre
   unsigned label = (state->label)++;
   vec_append(vec, &label, sizeof(label));
   vec_printf(state->assembly,
-    "  catch L%u\n"
-    "LOOP%u:\n"
+    "  catch __BREAK%u\n"
+    "__LOOP%u:\n"
     , label
     , label
   );
@@ -304,8 +314,8 @@ void gpeg_compile_q_0p_post
 {
   unsigned* label = (unsigned*)(vec->data);
   vec_printf(state->assembly,
-    "  partialcommit LOOP%u\n"
-    "L%u:\n"
+    "  partialcommit __LOOP%u\n"
+    "__BREAK%u:\n"
     , *label
     , *label
   );
@@ -320,8 +330,8 @@ int gpeg_compile_q_1p_pre
   vec_append(vec, &label, sizeof(label));
   CHECK(gpeg_node_run(node->children.list[ 0 ]));
   vec_printf(state->assembly,
-    "  catch L%u\n"
-    "LOOP%u:\n"
+    "  catch __BREAK%u\n"
+    "__LOOP%u:\n"
     , label
     , label
   );
@@ -335,8 +345,8 @@ void gpeg_compile_q_1p_post
   unsigned* label = (unsigned*)(vec->data);
 
   vec_printf(state->assembly,
-    "  partialcommit LOOP%u\n"
-    "L%u:\n"
+    "  partialcommit __LOOP%u\n"
+    "__BREAK%u:\n"
     , *label
     , *label
   );
@@ -402,7 +412,7 @@ int gpeg_compile_q_ft_pre
   if (remainder) {
     if (state->flags & GPEGC_FLG_NOCOUNTER || remainder < 3) {
       vec_printf(state->assembly,
-        "  catch L%u\n"
+        "  catch __L%u\n"
         , label
       );
       for (unsigned i=0; i < remainder; i++) {
@@ -418,15 +428,15 @@ int gpeg_compile_q_ft_pre
         }
       }
       vec_printf(state->assembly,
-        "L%u:\n"
+        "__L%u:\n"
         , label
       );
       return GPEGE_ERR_NOFURTHERPROC;
     } else {
       vec_printf(state->assembly,
-        "  catch L%u\n"
+        "  catch __L%u\n"
         "  counter %u %u\n"
-        "CTR%u:\n"
+        "__CTR%u:\n"
         , label
         , counter1
         , until - from
@@ -449,9 +459,9 @@ void gpeg_compile_q_ft_post
 
   vec_printf(state->assembly,
     "  partialcommit __NEXT__\n"
-    "  condjump %u CTR%u\n"
+    "  condjump %u __CTR%u\n"
     "  commit __NEXT__\n"
-    "L%u:\n"
+    "__L%u:\n"
     , counter1
     , counter1
     , *label
@@ -476,15 +486,15 @@ int gpeg_compile_q_fr_pre
       CHECK(gpeg_node_run(node->children.list[ 0 ]));
     }
     vec_printf(state->assembly,
-      "  catch L%u\n"
-      "PART%u:\n"
+      "  catch __L%u\n"
+      "__PART%u:\n"
       , label
       , label
     );
     CHECK(gpeg_node_run(node->children.list[ 0 ]));
     vec_printf(state->assembly,
-      "  partialcommit PART%u\n"
-      "L%u:\n"
+      "  partialcommit __PART%u\n"
+      "__L%u:\n"
       , label
       , label
     );
@@ -494,21 +504,21 @@ int gpeg_compile_q_fr_pre
     if (from) {
       vec_printf(state->assembly,
         "  counter %u %u\n"
-        "CTR%u:\n"
+        "__CTR%u:\n"
         , counter
         , from
         , counter
       );
       CHECK(gpeg_node_run(node->children.list[ 0 ]));
       vec_printf(state->assembly,
-        "  condjump %u CTR%u\n"
+        "  condjump %u __CTR%u\n"
         , counter
         , counter
       );
     }
     vec_printf(state->assembly,
-      "  catch L%u\n"
-      "LOOP%u:\n"
+      "  catch __L%u\n"
+      "__LOOP%u:\n"
       , label
       , label
     );
@@ -525,8 +535,8 @@ void gpeg_compile_q_fr_post
 {
   unsigned* label = (unsigned*)(vec->data);
   vec_printf(state->assembly,
-    "  partialcommit LOOP%u\n"
-    "L%u:\n"
+    "  partialcommit __LOOP%u\n"
+    "__L%u:\n"
     , *label
     , *label
   );
@@ -551,7 +561,7 @@ int gpeg_compile_q_un_pre
 
   if (state->flags & GPEGC_FLG_NOCOUNTER) {
     vec_printf(state->assembly,
-      "  catch L%u\n"
+      "  catch __L%u\n"
       , label
     );
     for (unsigned i=0; i < until; i++) {
@@ -567,7 +577,7 @@ int gpeg_compile_q_un_pre
       }
     }
     vec_printf(state->assembly,
-      "L%u:\n"
+      "__L%u:\n"
       , label
     );
     return GPEGE_ERR_NOFURTHERPROC;
@@ -575,9 +585,9 @@ int gpeg_compile_q_un_pre
     vec_append(vec, &label, sizeof(label));
     vec_append(vec, &counter, sizeof(counter));
     vec_printf(state->assembly,
-      "  catch L%u\n"
+      "  catch __L%u\n"
       "  counter %u %u\n"
-      "CTR%u:\n"
+      "__CTR%u:\n"
       , label
       , counter
       , until
@@ -596,9 +606,9 @@ void gpeg_compile_q_un_post
 
   vec_printf(state->assembly,
     "  partialcommit __NEXT__\n"
-    "  condjump %u CTR%u\n"
+    "  condjump %u __CTR%u\n"
     "  commit __NEXT__\n"
-    "L%u:\n"
+    "__L%u:\n"
     , counter
     , counter
     , *label
@@ -621,7 +631,7 @@ int gpeg_compile_q_sp_pre
     vec_append(vec, &counter, sizeof(counter));
     vec_printf(state->assembly,
       "  counter %u %u\n"
-      "CTR%u:\n"
+      "__CTR%u:\n"
       , counter
       , counts
       , counter
@@ -636,7 +646,7 @@ void gpeg_compile_q_sp_post
 {
   unsigned* counter = (unsigned*)(vec->data);
   vec_printf(state->assembly,
-    "  condjump %u CTR%u\n"
+    "  condjump %u __CTR%u\n"
     , *counter
     , *counter
   );
@@ -650,9 +660,10 @@ int gpeg_compile_q
   (void)i;
 
   if (node->children.count == 2) {
+    gpege_node_t* quant = node->children.list[ 1 ]->children.list[ 0 ];
     switch (phase) {
     case GPEG_FNC_PRENODE:
-      switch (node->children.list[ 1 ]->children.list[ 0 ]->type) {
+      switch (quant->type) {
       case SLOT_Q_ZEROORONE:
         gpeg_compile_q_01_pre(state, vec);
         break;
@@ -668,8 +679,8 @@ int gpeg_compile_q
             node,
             state,
             vec,
-            &(node->children.list[ 1 ]->children.list[ 0 ]->children.list[ 0 ]->vec),
-            &(node->children.list[ 1 ]->children.list[ 0 ]->children.list[ 1 ]->vec)
+            &(quant->children.list[ 0 ]->vec),
+            &(quant->children.list[ 1 ]->vec)
           )
         );
         break;
@@ -679,7 +690,7 @@ int gpeg_compile_q
             node,
             state,
             vec,
-            &(node->children.list[ 1 ]->children.list[ 0 ]->children.list[ 0 ]->vec)
+            &(quant->children.list[ 0 ]->vec)
           )
         );
         break;
@@ -689,7 +700,7 @@ int gpeg_compile_q
             node,
             state,
             vec,
-            &(node->children.list[ 1 ]->children.list[ 0 ]->children.list[ 0 ]->vec)
+            &(quant->children.list[ 0 ]->vec)
           )
         );
         break;
@@ -699,14 +710,14 @@ int gpeg_compile_q
             node,
             state,
             vec,
-            &(node->children.list[ 1 ]->children.list[ 0 ]->children.list[ 0 ]->vec)
+            &(quant->children.list[ 0 ]->vec)
           )
         );
         break;
       }
       break;
     case GPEG_FNC_POSTNODE:
-      switch (node->children.list[ 1 ]->children.list[ 0 ]->type) {
+      switch (quant->type) {
       case SLOT_Q_ZEROORONE:
         gpeg_compile_q_01_post(state, vec);
         break;
@@ -751,7 +762,7 @@ int gpeg_compile_notand
       unsigned label = (state->label)++;
       vec_append(vec, &label, sizeof(label));
       vec_printf(state->assembly,
-        "  catch L%u\n"
+        "  catch __L%u\n"
         , label
       );
     }
@@ -761,16 +772,16 @@ int gpeg_compile_notand
       unsigned* label = (unsigned*)(vec->data);
       vec_printf(state->assembly,
         "  failtwice\n"
-        "L%u:\n"
+        "__L%u:\n"
         , *label
       );
     } else if (node->children.list[ 0 ]->type == SLOT_AND) {
       unsigned* label = (unsigned*)(vec->data);
       vec_printf(state->assembly,
-        "  backcommit OUT%u\n"
-        "L%u:\n"
+        "  backcommit __OUT%u\n"
+        "__L%u:\n"
         "  fail\n"
-        "OUT%u:\n"
+        "__OUT%u:\n"
         , *label
         , *label
         , *label
@@ -917,10 +928,10 @@ int gpeg_compile_ranges
       seenbits = 1;
       if (range[ 1 ]) {
         vec_printf(state->assembly,
-          "  catch SET%u_%u\n"
+          "  catch __SET%u_%u\n"
           "  range 0x%.2x 0x%.2x\n"
-          "  commit L%u\n"
-          "SET%u_%u:\n"
+          "  commit __L%u\n"
+          "__SET%u_%u:\n"
           , label
           , rangecount
           , range[ 0 ]
@@ -952,7 +963,7 @@ int gpeg_compile_ranges
   }
   vec_printf(state->assembly,
     "  range 0x%.2x 0x%.2x\n"
-    "L%u:\n"
+    "__L%u:\n"
     , range[ 0 ]
     , range[ 1 ]
     , label
@@ -993,12 +1004,12 @@ int gpeg_compile_macro
     label = (state->label)++;
     if (0 == strcmp((char*)(node->vec.data), "%s")) {
       vec_printf(state->assembly,
-        "  catch MACRO%u_1\n"
+        "  catch __MACRO%u_1\n"
         "  char 0x20\n"
-        "  commit L%u\n"
-        "MACRO%u_1:\n"
+        "  commit __L%u\n"
+        "__MACRO%u_1:\n"
         "  range 0x07 0x0d\n"
-        "L%u:\n"
+        "__L%u:\n"
         , label
         , label
         , label
@@ -1006,12 +1017,12 @@ int gpeg_compile_macro
       );
     } else if (0 == strcmp((char*)(node->vec.data), "%w")) {
       vec_printf(state->assembly,
-        "  catch MACRO%u_1\n"
+        "  catch __MACRO%u_1\n"
         "  range 0x41 0x5a\n"
-        "  commit L%u\n"
-        "MACRO%u_1:\n"
+        "  commit __L%u\n"
+        "__MACRO%u_1:\n"
         "  range 0x61 0x7a\n"
-        "L%u:\n"
+        "__L%u:\n"
         , label
         , label
         , label
@@ -1019,16 +1030,16 @@ int gpeg_compile_macro
       );
     } else if (0 == strcmp((char*)(node->vec.data), "%a")) {
       vec_printf(state->assembly,
-        "  catch MACRO%u_1\n"
+        "  catch __MACRO%u_1\n"
         "  range 0x41 0x5a\n"
-        "  commit L%u\n"
-        "MACRO%u_1:\n"
-        "  catch MACRO%u_2\n"
+        "  commit __L%u\n"
+        "__MACRO%u_1:\n"
+        "  catch __MACRO%u_2\n"
         "  range 0x61 0x7a\n"
-        "  commit L%u\n"
-        "MACRO%u_2:\n"
+        "  commit __L%u\n"
+        "__MACRO%u_2:\n"
         "  range 0x30 0x39\n"
-        "L%u:\n"
+        "__L%u:\n"
         , label
         , label
         , label
@@ -1043,16 +1054,16 @@ int gpeg_compile_macro
       );
     } else if (0 == strcmp((char*)(node->vec.data), "%p")) {
       vec_printf(state->assembly,
-        "  catch MACRO%u_1\n"
+        "  catch __MACRO%u_1\n"
         "  range 0x20 0x7e\n"
-        "  commit L%u\n"
-        "MACRO%u_1:\n"
-        "  catch MACRO%u_2\n"
+        "  commit __L%u\n"
+        "__MACRO%u_1:\n"
+        "  catch __MACRO%u_2\n"
         "  char 0x0a\n"
-        "  commit L%u\n"
-        "MACRO%u_2:\n"
+        "  commit __L%u\n"
+        "__MACRO%u_2:\n"
         "  char 0x0c\n"
-        "L%u:\n"
+        "__L%u:\n"
         , label
         , label
         , label
