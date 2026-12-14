@@ -30,9 +30,12 @@ sed "/--INPUT--/e cat $TESTDIR/input.vhdl" \
   > $TESTDIR/gpeg_engine_tb.vhdl
 
 cp gpeg_engine.vhdl $TESTDIR/
+cp assess_test.pl $TESTDIR/
 
 cd $TESTDIR
 
 ghdl -a --std=08 gpeg_engine.vhdl gpeg_engine_tb.vhdl && \
 ghdl -e --std=08 gpeg_engine_tb && \
 ghdl -r --std=08 gpeg_engine_tb --fst=$TESTDIR/test.fst --vcd=$TESTDIR/test.vcd >> $TESTDIR/test.log 2>&1
+
+./assess_test.pl $TESTDIR/test.log >> $TESTDIR/test.log
