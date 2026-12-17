@@ -38,13 +38,16 @@ while (length($input)) {
     push @tokens, { type => 'end' };
     $offset += 4;
   } elsif ($input =~ s/^any//) {
-    push @tokens, { type => 'set', from => 0, until => 255 };
-    $offset += 36;
+    push @tokens, { type => 'any' };
+    $offset += 4;
   } elsif ($input =~ s/^char\s+0x([0-9a-fA-F]{2})//) {
     push @tokens, { type => 'char', char => hex($1) };
     $offset += 4;
   } elsif ($input =~ s/^range\s+0x([0-9a-fA-F]{2})\s+0x([0-9a-fA-F]{2})//) {
     push @tokens, { type => 'set', from => hex($1), until => hex($2) };
+    $offset += 36;
+  } elsif ($input =~ s/^set\s+([0-9a-fA-F]{64})//) {
+    push @tokens, { type => 'set', set => $1 };
     $offset += 36;
   } elsif ($input =~ s/^bitmask\s+//) {
     my ($truerange, $nbits, $bitmask, $from, $until) = (1, 8, 0xff, 0, 0);
@@ -163,13 +166,21 @@ foreach my $token (@tokens) {
   if ($token->{type} =~ /^(end|any|ret|failtwice|fail)$/) {
     $bytecode .= quad($instr->{$token->{type}}, 0, 0, 0);
   } elsif ($token->{type} eq 'set') {
-    $bytecode .= quad($instr->{$token->{type}}, 0, 0, 0);
-    my $charset = [ (0 x 32) ];
-    for (my $i=$token->{from}; $i <= $token->{until}; $i++) {
-      $charset->[ int($i/8) ] |= (1<<($i%8));
-    }
-    for (my $i=0; $i < 32; $i++) {
-      $bytecode .= chr($charset->[ $i ]);
+    if (defined($token->{set})) {
+      $bytecode .= quad($instr->{$token->{type}}, 0, 0, 0);
+      for (my $i=0; $i < 32; $i++) {
+        my $hex = hex(substr($token->{set}, $i*2, 2));
+        $bytecode .= chr($hex);
+      }
+    } else {
+      $bytecode .= quad($instr->{$token->{type}}, 0, 0, 0);
+      my $charset = [ (0 x 32) ];
+      for (my $i=$token->{from}; $i <= $token->{until}; $i++) {
+        $charset->[ int($i/8) ] |= (1<<($i%8));
+      }
+      for (my $i=0; $i < 32; $i++) {
+        $bytecode .= chr($charset->[ $i ]);
+      }
     }
   } elsif ($token->{type} eq 'char') {
     $bytecode .= quad($instr->{char}, $token->{char}, 0, 0);
