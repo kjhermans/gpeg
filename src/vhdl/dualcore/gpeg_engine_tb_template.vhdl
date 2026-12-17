@@ -136,7 +136,7 @@ begin
     variable v_bcode_index : unsigned(19 downto 0);
   begin
     if rising_edge(o_clk) then
-      if i_instr_rq_0 = '1' then
+      if i_instr_rq_0 = '1' and i_instr_rq_1 /= '1' then
         v_bcode_index(19 downto 2) := unsigned(i_instr_adr_0(19 downto 2));
         v_bcode_index(1 downto 0) := b"00";
         if v_bcode_index < s_bytecode_len then
@@ -160,7 +160,7 @@ begin
           o_instr_data_0(127 downto 96) <= x"00000000";
         end if;
         o_instr_rd_0 <= '1';
-      elsif i_instr_rq_1 = '1' then
+      elsif elsif i_instr_rq_0 /= '1' and i_instr_rq_1 = '1' then
         v_bcode_index(19 downto 2) := unsigned(i_instr_adr_1(19 downto 2));
         v_bcode_index(1 downto 0) := b"00";
         if v_bcode_index < s_bytecode_len then
