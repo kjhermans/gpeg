@@ -46,9 +46,10 @@ entity spisync is
     i_int_clk               : in  std_logic;
 
     -- Internal interface wrt SPI reading.
-    o_int_read_framestart   : out std_logic;
+    i_int_read_request      : in  std_logic;
+    o_int_read_ready        : out std_logic;
     o_int_read_frameindex   : out std_logic_vector(31 downto 0);
-    o_int_read_datalength  : out std_logic_vector(19 downto 0);
+    o_int_read_datalength   : out std_logic_vector(19 downto 0);
     o_int_read_datatype     : out std_logic_vector(19 downto 0);
     o_int_read_byteindex    : out std_logic_vector(19 downto 0);
     o_int_read_byte         : out std_logic_vector(7 downto 0);
@@ -69,7 +70,6 @@ entity spisync is
     --               wait for
     --            -> o_int_write_byte_done
     --    )*
-
     i_int_write_request     : in  std_logic;
     o_int_write_ready       : out std_logic;
     o_int_write_frameindex  : out std_logic_vector(31 downto 0);
