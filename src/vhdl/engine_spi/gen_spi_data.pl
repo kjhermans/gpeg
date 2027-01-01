@@ -33,8 +33,8 @@ for (my $i=0; $i < 8; $i++) {
 }
 
 for (my $i=0; $i < scalar(@bytes); $i++) {
-  print sprintf "  s_input($i) := x\"%.2x\";\n", $bytes[ $i ];
+  print sprintf "  s_input($i) <= x\"%.2x\";\n", $bytes[ $i ];
 }
-print "  s_input_len := " . scalar(@bytes) . ";\n";
+print "  s_input_len <= " . scalar(@bytes) . ";\n";
 
 1;

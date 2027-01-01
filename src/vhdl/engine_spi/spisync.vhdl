@@ -184,7 +184,7 @@ begin
   begin
     if (s_spi_state = SPISTATE_DATA) then
       if (s_int_byteset = '1') then
-        o_int_read_framestart <= '1';
+        o_int_read_ready <= '1';
         o_int_read_frameindex <= std_logic_vector(s_spi_frameindex);
         o_int_read_datalength <= std_logic_vector(s_spi_datalength);
         o_int_read_datatype <= std_logic_vector(s_spi_datatype);
@@ -192,7 +192,7 @@ begin
         o_int_read_byte <= s_int_byte;
       end if;
     else
-      o_int_read_framestart <= '0';
+      o_int_read_ready <= '0';
     end if;
   end procedure;
 
