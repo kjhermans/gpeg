@@ -50,7 +50,7 @@ entity spisync is
     o_int_read_ready        : out std_logic;
     o_int_read_frameindex   : out std_logic_vector(31 downto 0);
     o_int_read_datalength   : out std_logic_vector(19 downto 0);
-    o_int_read_datatype     : out std_logic_vector(19 downto 0);
+    o_int_read_datatype     : out std_logic_vector(3 downto 0);
     o_int_read_byteindex    : out std_logic_vector(19 downto 0);
     o_int_read_byte         : out std_logic_vector(7 downto 0);
     o_int_read_finish       : out std_logic;
@@ -75,10 +75,10 @@ entity spisync is
     o_int_write_frameindex  : out std_logic_vector(31 downto 0);
     i_int_write_frameindex  : in  std_logic_vector(31 downto 0);
     i_int_write_datalength  : out std_logic_vector(19 downto 0);
-    i_int_write_datatype    : out std_logic_vector(19 downto 0);
+    i_int_write_datatype    : out std_logic_vector(3 downto 0);
     i_int_write_byte        : in  std_logic_vector(7 downto 0);
-    o_int_write_byte_done   : out std_logic_vector;
-    i_int_write_finish      : in  std_logic_vector
+    o_int_write_byte_done   : out std_logic;
+    i_int_write_finish      : in  std_logic
   );
 end entity spisync;
 
