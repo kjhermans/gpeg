@@ -46,35 +46,55 @@ end entity engine;
 
 architecture rtl of engine is
 
-  signal o_read_request_0 : std_logic := '0';
-  signal i_read_ready_0   : std_logic;
+  -- SPI0 sync interface
+  signal o_spi0_clk              : std_logic;
+  signal o_spi0_read_request     : std_logic := '0';
+  signal i_spi0_read_ready       : std_logic;
+  signal i_spi0_read_frameindex  : std_logic_vector(31 downto 0);
+  signal i_spi0_read_datalength  : std_logic_vector(19 downto 0);
+  signal i_spi0_read_datatype    : std_logic_vector(3 downto 0);
+  signal i_spi0_read_byteindex   : std_logic_vector(19 downto 0);
+  signal i_spi0_read_byte        : std_logic_vector(7 downto 0);
+  signal i_spi0_read_finish      : std_logic;
+  signal o_spi0_write_request    : std_logic;
+  signal i_spi0_write_ready      : std_logic;
+  signal i_spi0_write_frameindex : std_logic_vector(31 downto 0);
+  signal o_spi0_write_frameindex : std_logic_vector(31 downto 0);
+  signal o_spi0_write_datalength : std_logic_vector(19 downto 0);
+  signal o_spi0_write_datatype   : std_logic_vector(3 downto 0);
+  signal o_spi0_write_byte       : std_logic_vector(7 downto 0);
+  signal i_spi0_write_byte_done  : std_logic;
+  signal o_spi0_write_finish     : std_logic;
 
-  signal o_clk_0          : std_logic := '0';
-  signal o_rst_0          : std_logic := '1';
-  signal o_start_0        : std_logic := '0';
-  signal i_done_0         : std_logic;
-  signal i_err_0          : std_logic;
-  signal i_errcode_0      : std_logic_vector(3 downto 0);
-  signal i_endcode_0      : std_logic_vector(23 downto 0);
-  signal o_instr_len_0    : unsigned(19 downto 0) := (others => '0');
-  signal o_instr_max_0    : unsigned(31 downto 0) := (others => '0');
-  signal i_instr_adr_0    : std_logic_vector(19 downto 0);
-  signal i_instr_rq_0     : std_logic;
-  signal o_instr_rd_0     : std_logic;
-  signal i_instr_rs_0     : std_logic;
-  signal o_instr_data_0   : std_logic_vector(127 downto 0) := (others => '0');
-  signal o_input_blk_0    : unsigned(3 downto 0) := (others => '0');
-  signal o_input_len_0    : unsigned(19 downto 0) := (others => '0');
-  signal i_input_adr_0    : std_logic_vector(19 downto 0);
-  signal i_input_rq_0     : std_logic;
-  signal o_input_rd_0     : std_logic;
-  signal i_input_rs_0     : std_logic;
-  signal o_input_data_0   : std_logic_vector(63 downto 0) := (others => '0');
+  -- PEG engine 0 interface
+  signal o_peg0_clk          : std_logic := '0';
+  signal o_peg0_rst          : std_logic := '1';
+  signal o_peg0_start        : std_logic := '0';
+  signal i_peg0_done         : std_logic;
+  signal i_peg0_err          : std_logic;
+  signal i_peg0_errcode      : std_logic_vector(3 downto 0);
+  signal i_peg0_endcode      : std_logic_vector(23 downto 0);
+  signal o_peg0_instr_len    : unsigned(19 downto 0) := (others => '0');
+  signal o_peg0_instr_max    : unsigned(31 downto 0) := (others => '0');
+  signal i_peg0_instr_adr    : std_logic_vector(19 downto 0);
+  signal i_peg0_instr_rq     : std_logic;
+  signal o_peg0_instr_rd     : std_logic;
+  signal i_peg0_instr_rs     : std_logic;
+  signal o_peg0_instr_data   : std_logic_vector(127 downto 0) := (others => '0');
+  signal o_peg0_input_blk    : unsigned(3 downto 0) := (others => '0');
+  signal o_peg0_input_len    : unsigned(19 downto 0) := (others => '0');
+  signal i_peg0_input_adr    : std_logic_vector(19 downto 0);
+  signal i_peg0_input_rq     : std_logic;
+  signal o_peg0_input_rd     : std_logic;
+  signal i_peg0_input_rs     : std_logic;
+  signal o_peg0_input_data   : std_logic_vector(63 downto 0) := (others => '0');
 
+  -- Bytecode memory associated with PEG engines.
   type bytecode_array_t is array (0 to 32767) of std_logic_vector(31 downto 0);
   signal s_bytecode0    : bytecode_array_t;
   --signal s_bytecode1    : bytecode_array_t;
 
+  -- Message input buffers associated with PEG engines.
   type input_array_t is array (0 to 65535) of std_logic_vector(7 downto 0);
   signal s_input0       : input_array_t;
   signal s_input1       : input_array_t;
@@ -90,34 +110,49 @@ begin
   engine0: entity work.gpeg_engine
     port map
     (
-      i_clk        => o_clk_0,
-      i_rst        => o_rst_0,
-      i_start      => o_start_0,
-      o_done       => i_done_0,
-      o_err        => i_err_0,
-      o_errcode    => i_errcode_0,
-      o_endcode    => i_endcode_0,
-      i_instr_len  => o_instr_len_0,
-      i_instr_max  => o_instr_max_0,
-      i_input_len  => o_input_len_0,
-      o_instr_adr  => i_instr_adr_0,
-      o_instr_rq   => i_instr_rq_0,
-      i_instr_rd   => o_instr_rd_0,
-      i_instr_data => o_instr_data_0,
-      o_instr_rs   => i_instr_rs_0,
-      o_input_adr  => i_input_adr_0,
-      o_input_rq   => i_input_rq_0,
-      i_input_rd   => o_input_rd_0,
-      i_input_data => o_input_data_0,
-      o_input_rs   => i_input_rs_0
+      i_clk        => o_peg0_clk,
+      i_rst        => o_peg0_rst,
+      i_start      => o_peg0_start,
+      o_done       => i_peg0_done,
+      o_err        => i_peg0_err,
+      o_errcode    => i_peg0_errcode,
+      o_endcode    => i_peg0_endcode,
+      i_instr_len  => o_peg0_instr_len,
+      i_instr_max  => o_peg0_instr_max,
+      i_input_len  => o_peg0_input_len,
+      o_instr_adr  => i_peg0_instr_adr,
+      o_instr_rq   => i_peg0_instr_rq,
+      i_instr_rd   => o_peg0_instr_rd,
+      i_instr_data => o_peg0_instr_data,
+      o_instr_rs   => i_peg0_instr_rs,
+      o_input_adr  => i_peg0_input_adr,
+      o_input_rq   => i_peg0_input_rq,
+      i_input_rd   => o_peg0_input_rd,
+      i_input_data => o_peg0_input_data,
+      o_input_rs   => i_peg0_input_rs
     );
 
   spi0: entity work.spisync
     port map
     (
-      i_int_clk          => o_clk_0,
-      i_int_read_request => o_read_request_0,
-      o_int_read_ready   => i_read_ready_0
+      i_int_clk              => o_spi0_clk,
+      i_int_read_request     => o_spi0_read_request,
+      o_int_read_ready       => i_spi0_read_ready,
+      o_int_read_frameindex  => i_spi0_read_frameindex,
+      o_int_read_datalength  => i_spi0_read_datalength,
+      o_int_read_datatype    => i_spi0_read_datatype,
+      o_int_read_byteindex   => i_spi0_read_byteindex,
+      o_int_read_byte        => i_spi0_read_byte,
+      o_int_read_finish      => i_spi0_read_finish,
+      i_int_write_request    => o_spi0_write_request,
+      o_int_write_ready      => i_spi0_write_ready,
+      o_int_write_frameindex => i_spi0_write_frameindex,
+      i_int_write_frameindex => o_spi0_write_frameindex,
+      i_int_write_datalength => o_spi0_write_datalength,
+      i_int_write_datatype   => o_spi0_write_datatype,
+      i_int_write_byte       => o_spi0_write_byte,
+      o_int_write_byte_done  => i_spi0_write_byte_done,
+      i_int_write_finish     => o_spi0_write_finish
     );
 
 end architecture rtl;
