@@ -56,7 +56,7 @@ begin
   o_spi_clk <= not o_spi_clk after SPI_CLK_PERIOD / 2;
   o_int_clk <= not o_int_clk after INT_CLK_PERIOD / 2;
 
-  datafeed: entity work.engine(spi0)
+  datafeed: entity work.engine
     port map (
       i_spi_clk => o_spi_clk,
       i_spi_mosi => o_spi_mosi,
